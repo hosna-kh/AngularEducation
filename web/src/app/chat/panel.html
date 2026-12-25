@@ -1,0 +1,71 @@
+<div class="tools">
+  <span class="badge">{{ chat.config() ? 'Mock mode' : chat.setupError() ? 'Unavailable' : 'Connecting…' }}</span>
+  <button (click)="reset()"><span aria-hidden="true">＋</span> New chat</button>
+</div>
+<div class="viewport" #history tabindex="0" role="region" aria-label="Conversation" (scroll)="scroll()">
+  <div class="thread">
+    @if (chat.removed()) {
+      <small role="status">Earlier turns removed to fit history limits ({{ chat.removed() }}).</small>
+    }
+    @for (turn of chat.turns(); track turn.id) {
+      <section aria-label="Your question" [id]="'user-' + turn.id" class="question" dir="auto">{{ turn.question }}</section>
+      <section aria-label="Assistant response" [id]="'assistant-' + turn.id">
+        <strong>Assistant</strong>
+        @if (turn.answer) {
+          @defer (when turn.answer) {
+            <markdown-view [source]="turn.answer" [streaming]="turn.outcome === 'streaming'"/>
+          } @placeholder { <div class="raw" dir="auto">{{ turn.answer }}</div> }
+        }
+        @if (turn.outcome === 'interrupted') { <small>Stopped · Excluded from follow-ups</small> }
+        @if (turn.error) { <div role="alert">{{ turn.error }} Excluded from follow-ups.</div> }
+      </section>
+    } @empty {
+      <div class="intro">
+        <svg width="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+          <path fill="var(--active)" d="M12 12h34q8 0 8 8v20q0 8-8 8H24L10 57V20q0-8 2-8Z"/>
+          <path d="m23 24-6 6 6 6m17-12 6 6-6 6m-6-15-5 18M53 4v14m-7-7h14"/>
+        </svg>
+        <h3>Try a coding question</h3>
+        <p>Explore a simulated answer. This chat can’t see the article you’re reading.</p>
+        @for (prompt of prompts; track prompt) {
+          <button (click)="chat.edit(prompt); focus()">{{ prompt }} <span aria-hidden="true">↗</span></button>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (!following() && chat.turns().length) {
+  <button class="jump" (click)="bottom(); focus()">↓ Latest response</button>
+}
+<div class="footer">
+  <div role="status" class="progress">
+    @switch (chat.status()) {
+      @case ('connecting') { Connecting… }
+      @case ('streaming') { Writing response… }
+      @case ('completed') { Response complete }
+      @case ('interrupted') { Response stopped }
+      @case ('failed') { Response failed }
+    }
+  </div>
+  @if (chat.setupError()) {
+    <div role="alert">{{ chat.setupError() }} <button (click)="chat.load()">Retry setup</button></div>
+  }
+  @if (chat.validation()) { <div role="alert">{{ chat.validation() }}</div> }
+  <div class="composer">
+    <textarea #input rows="2" dir="auto" autocomplete="off" spellcheck="false"
+      aria-label="Programming question" placeholder="Ask a question…" aria-describedby="hint"
+      [attr.aria-invalid]="!!chat.validation()" [value]="chat.draft()"
+      (input)="chat.edit(input.value)" (keydown)="key($event)"></textarea>
+    <div>
+      <small id="hint">Shift + Enter for a new line</small>
+      <button class="action" [disabled]="!chat.config()" (click)="chat.busy() ? chat.stop() : send()">
+        {{ chat.busy() ? 'Stop' : 'Send' }}
+        <svg width="16" viewBox="0 0 16 16" aria-hidden="true">
+          @if (chat.busy()) { <rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/> }
+          @else { <path d="M8 15V2m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/> }
+        </svg>
+      </button>
+    </div>
+  </div>
+  <small class="note">Keep passwords and API keys private.</small>
+</div>

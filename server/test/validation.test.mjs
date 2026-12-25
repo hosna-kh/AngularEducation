@@ -10,7 +10,8 @@ import { headers, local, question, user } from './helpers.mjs';
 test('startup rejects invalid numeric settings, unsupported modes and inconsistent limits',()=>{
   for (const env of [{MAX_BODY_BYTES:'262145'},{MAX_PAIRS:'6'},{INPUT_TOKENS:'0'},
     {AI_PROVIDER:'live'},{OUTPUT_BYTES:'-1'},{MAX_STREAMS:'Infinity'},{RESPONSE_TIMEOUT_MS:'2147483648'},
-    {VISIBLE_BYTES:'1'},{DAILY_TOKENS:'100'},{MOCK_DELAY_MS:'1.2'},{PORT:''}]) {
+    {MAX_BODY_BYTES:'43'}, {MAX_CONTEXT_BYTES:'49151'}, {OUTPUT_BYTES:'98305'},
+    {MAX_MESSAGE_BYTES:'98305'}, {INPUT_TOKENS:'1'}, {DAILY_TOKENS:'2049'}, {VISIBLE_BYTES:'1'},{DAILY_TOKENS:'100'},{MOCK_DELAY_MS:'1.2'},{PORT:''}]) {
     assert.throws(()=>readConfig(env));
   }
 });
@@ -33,7 +34,7 @@ test('bad schema, roles, message order, extra fields and JSON never enter provid
 });
 
 test('unit, UTF-8 byte, total and five-pair boundaries preserve code',()=>{
-  const config = readConfig({MAX_INPUT_UNITS:'8',MAX_MESSAGE_BYTES:'8',MAX_CONTEXT_BYTES:'12'});
+  const config = readConfig({MAX_INPUT_UNITS:'8',MAX_MESSAGE_BYTES:'8',MAX_CONTEXT_BYTES:'12',OUTPUT_BYTES:'4'});
   const valid = {messages:[user('  code  ')]};
   assert.deepEqual(validate(valid,config),valid.messages);
   for (const text of ['123456789','سلامی']) {
@@ -46,10 +47,10 @@ test('unit, UTF-8 byte, total and five-pair boundaries preserve code',()=>{
 });
 
 test('methods, origin and body guards, config projection, no CORS',async t=>{
-  const {post,url,base} = await local(t,{MAX_BODY_BYTES:'120',API_KEY:'sensitive'});
+  const {post,url,base} = await local(t,{MAX_BODY_BYTES:'120',MAX_CONTEXT_BYTES:'70',MAX_MESSAGE_BYTES:'50',OUTPUT_BYTES:'20',API_KEY:'sensitive'});
   const config = await (await fetch(base+'/api/ai/config')).json();
-  assert.deepEqual(config,{ mode:'mock', maxInputUnits:16000,maxMessageBytes:49152,
-    maxContextBytes:98304,maxBodyBytes:120,maxPairs:5,visibleTurns:30,visibleBytes:524288,clientTimeoutMs:65000 });
+  assert.deepEqual(config,{ mode:'mock', maxInputUnits:16000,maxMessageBytes:50,outputBytes:20,
+    maxContextBytes:70,maxBodyBytes:120,maxPairs:5,visibleTurns:30,visibleBytes:524288,clientTimeoutMs:65000 });
   assert.equal((await fetch(url)).status,405);
   for (const [extra,status] of [[{Origin:'https://invalid.test'},403],[{Origin:'null'},403],
       [{'Content-Type':'text/plain'},415],[{'Content-Encoding':'gzip'},415]]) {
@@ -63,7 +64,7 @@ test('methods, origin and body guards, config projection, no CORS',async t=>{
 });
 
 test('socket rejects foreign host, chunked overflow and idle upload',async t=>{
-  const {url} = await local(t,{MAX_BODY_BYTES:'64',BODY_TIMEOUT_MS:'100'});
+  const {url} = await local(t,{MAX_BODY_BYTES:'64',MAX_CONTEXT_BYTES:'20',MAX_MESSAGE_BYTES:'10',OUTPUT_BYTES:'10',BODY_TIMEOUT_MS:'100'});
   function upload(host, chunks) {
     return new Promise((resolve,reject)=>{
       const req = request(url,{method:'POST',headers:{...headers,...host}},res=>{

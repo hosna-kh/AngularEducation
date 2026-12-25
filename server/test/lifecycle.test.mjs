@@ -80,9 +80,24 @@ test('message and context overflow fail over HTTP before provider work',async t=
   let calls=0;
   const provider = new MockProvider(1);
   provider.generate=async function*(){calls++;};
-  const {post}=await local(t,{MAX_INPUT_UNITS:'8',MAX_CONTEXT_BYTES:'10'},provider);
+  const {post}=await local(t,{MAX_INPUT_UNITS:'8',MAX_CONTEXT_BYTES:'10',MAX_MESSAGE_BYTES:'8',OUTPUT_BYTES:'5'},provider);
   const user = {role:'user', content:'12345678'};
   assert.equal((await post({messages:[{...user,content:'123456789'}]})).status,413);
   assert.equal((await post({messages:[user,{role:'assistant',content:'123'},user]})).status,422);
   assert.equal(calls,0);
+});
+
+test('synchronous transport failure aborts before provider iterator cleanup', async t => {
+  const mock = new MockProvider(1);
+  let aborted;
+  mock.generate = async function*({signal}) {
+    try { yield {type:'text', text:'one'}; }
+    finally { aborted = signal.aborted; }
+  };
+  const {api,post} = await local(t,{},mock);
+  api.once('request', (_,res) => { res.write = () => { throw new Error('transport'); }; });
+  const result = await (await post()).text();
+  assert.match(result, /"code":"cancelled"/);
+  assert.equal(aborted,true);
+  assert.equal(api.activeStreams(),0);
 });

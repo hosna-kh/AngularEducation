@@ -1,0 +1,50 @@
+:host {
+  display:flex; flex:1; min-height:0; flex-direction:column; font-size:.94rem;
+  --pad: clamp(.85rem, 1.2vw, 1.35rem);
+}
+.tools, .composer > div { display:flex; align-items:center; justify-content:space-between; gap:.4rem; }
+.tools { padding:.5rem var(--pad); font-size:.85rem; font-weight:600; }
+.badge { padding:.2rem .7rem; border-radius:2rem; background:var(--active); color:var(--accent); }
+.viewport { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; outline-offset:-3px; }
+.thread { padding: .5rem var(--pad); }
+.thread:has(.intro) { display:grid; min-height:100%; align-items:center; }
+.intro {
+  text-align:center; max-width:23rem; margin:auto;
+  svg { margin:auto; color:var(--accent); }
+  h3 { margin:.85rem 0 .4rem; font-size:1.2rem; letter-spacing:-.03em; }
+  p { color:var(--muted); margin:0 auto 1.5rem; max-width:30ch; }
+  button {
+    background:var(--surface); width:100%; margin-top:.6rem; padding:.75rem;
+    text-align:left; justify-content:space-between; border:1px solid var(--line); color:var(--ink);
+    span { color:var(--accent); }
+    &:hover { border-color:var(--accent); }
+  }
+}
+section { margin-bottom:1.35rem; }
+strong, .jump, .progress { color:var(--accent); font-size:.85rem; }
+.question, .raw { white-space:pre-wrap; }
+.question {
+  background:var(--active); border-radius:1rem 1rem .25rem 1rem; width:fit-content;
+  max-width:93%; margin-left:auto; padding:.65rem .95rem;
+}
+markdown-view { font-size:.96rem; }
+.jump { align-self:center; background:var(--surface); border:1px solid var(--line); }
+.footer { padding:0 var(--pad) .8rem; }
+.progress { min-height:1.6rem; }
+.composer {
+  border-radius:1rem; background:var(--surface); padding:.65rem; border:1px solid var(--line);
+  box-shadow:0 3px 14px #20134508;
+  &:focus-within { border-color:var(--accent); }
+}
+textarea { width:100%; border:none; display:block; font-size:1rem; resize:none; margin-bottom:.35rem; }
+.action { background:var(--accent); color:var(--surface); font-weight:600; padding:.45rem .8rem; }
+.action:disabled { opacity:.55; cursor:default; }
+small { color:var(--muted); font-size:.78rem; }
+.note { display:block; text-align:center; margin-top:.55rem; }
+[role=alert] { color:light-dark(#a22645,#ffacc1); margin-bottom:.5rem; }
+@media (max-height:520px) {
+  .note, #hint { display:none; }
+  textarea { height:2rem; }
+  .footer { padding-bottom:.25rem; }
+  .composer > div { justify-content:end; }
+}

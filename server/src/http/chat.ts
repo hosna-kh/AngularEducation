@@ -39,7 +39,13 @@ export async function chat(req: IncomingMessage, res: ServerResponse, config: Co
     release = limits.reserve(reservation);
     timer = setTimeout(timeout, config.timeoutMs);
     for await (const text of generate(provider, request, config.outputBytes, controller)) {
-      await stream.write(text, signal);
+      try {
+        await stream.write(text, signal);
+      } catch (error) {
+        // for-await closes the provider before the outer catch runs.
+        cancel();
+        throw error;
+      }
     }
     signal.throwIfAborted();
     stream.end();

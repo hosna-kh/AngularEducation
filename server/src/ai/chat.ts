@@ -23,26 +23,28 @@ export function prepare(messages: ChatMessage[], config: Config, provider: Provi
 
 export async function* generate(provider: Provider, request: Generation, maxBytes: number,
                                 controller: AbortController) {
+  function fail(code: 'output_limit' | 'provider_error' | 'refused' | 'incomplete'): never {
+    const error = new Failure(code);
+    controller.abort(error);
+    throw error;
+  }
   let output = '';
   for await (const event of provider.generate(request)) {
     request.signal.throwIfAborted();
     if (event.type === 'finish') {
-      if (event.reason === 'length') throw new Failure('output_limit');
-      if (event.reason === 'refused') throw new Failure('refused');
-      if (event.reason !== 'stop' || !output.trim()) throw new Failure('incomplete');
+      if (event.reason === 'length') fail('output_limit');
+      if (event.reason === 'refused') fail('refused');
+      if (event.reason !== 'stop' || !output.trim()) fail('incomplete');
       return;
     }
     if (!event.text) continue;
-    if (/[\uD800-\uDFFF]/u.test(event.text)) throw new Failure('provider_error');
+    if (/[\uD800-\uDFFF]/u.test(event.text)) fail('provider_error');
     const next = output + event.text;
     if (Buffer.byteLength(next) > maxBytes || provider.outputCost(next) > request.maxOutputTokens) {
-      // Signal upstream before iterator.return() runs its cleanup.
-      const error = new Failure('output_limit');
-      controller.abort(error);
-      throw error;
+      fail('output_limit');
     }
     output = next;
     yield event.text;
   }
-  throw new Failure('incomplete');
+  fail('incomplete');
 }

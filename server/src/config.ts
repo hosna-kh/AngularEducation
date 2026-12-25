@@ -1,3 +1,5 @@
+import { MockProvider } from './ai/mock.js';
+import { instructions } from './ai/prompt.js';
 import type { ChatConfig } from '../../contracts/chat.js';
 
 const KiB = 1024;
@@ -35,9 +37,13 @@ export function readConfig(env: NodeJS.ProcessEnv) {
     dailyTokens: number('DAILY_TOKENS', 200000),
     delayMs: number('MOCK_DELAY_MS', 100),
   } as const;
-  if (config.visibleBytes < config.maxMessageBytes + config.outputBytes ||
-      config.timeoutMs + config.graceMs > maxTimer ||
-      config.dailyTokens <= config.outputTokens) {
+  const minimumInput = new MockProvider(config.delayMs).inputCost(instructions, [{role:'user', content:'x'}]);
+  const envelope = Buffer.byteLength(JSON.stringify({messages:[{role:'user',content:''}]}));
+  if (config.maxMessageBytes > config.maxContextBytes || config.outputBytes > config.maxContextBytes ||
+      config.maxContextBytes + envelope > config.maxBodyBytes ||
+      config.inputTokens < minimumInput || config.dailyTokens < config.outputTokens + minimumInput ||
+      config.visibleBytes < config.maxMessageBytes + config.outputBytes ||
+      config.timeoutMs + config.graceMs > maxTimer) {
     throw new Error('Inconsistent chat limits');
   }
   return config;
@@ -46,8 +52,8 @@ export function readConfig(env: NodeJS.ProcessEnv) {
 export type Config = ReturnType<typeof readConfig>;
 
 export function publicConfig(config: Config): ChatConfig {
-  const { maxInputUnits, maxMessageBytes, maxContextBytes, maxBodyBytes, maxPairs,
+  const { maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes, maxPairs,
     visibleTurns, visibleBytes, timeoutMs, graceMs } = config;
-  return { mode: 'mock', maxInputUnits, maxMessageBytes, maxContextBytes, maxBodyBytes,
+  return { mode: 'mock', maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes,
     maxPairs, visibleTurns, visibleBytes, clientTimeoutMs: timeoutMs + graceMs };
 }
