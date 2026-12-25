@@ -1,6 +1,6 @@
 # 03 · Architecture
 
-Overall architecture accepted. Implementation authorized through Phase 3. The [PRD](02-prd.md) defines mock Milestone A and mandatory live Milestone B. Provider selection and activation require separate approval. Numeric defaults below are review proposals unless labeled fixed.
+Overall architecture accepted. Implementation authorized through Phase 4. The [PRD](02-prd.md) defines mock Milestone A and mandatory live Milestone B. Provider selection and activation require separate approval. Numeric defaults below are review proposals unless labeled fixed.
 
 ## Boundaries
 
@@ -52,7 +52,9 @@ Use one npm workspace and separate builds. No application scaffolding is part of
 
 ## Article data flow
 
-Route / lists metadata. /articles/:slug resolves a unique manifest entry, lazy loads its blocks and cancels stale navigation loads. Unknown slug or failed asset shows a recoverable reader state. Cache immutable assets within the session. Reserve image dimensions, lazy load below the fold and provide meaningful alt text.
+Route / redirects to /articles/animations for continuity. Route /articles lists metadata. /articles/:slug resolves a unique manifest entry, lazy loads its blocks and cancels stale navigation loads. Unknown slug or failed asset shows a recoverable reader state. Cache immutable assets within the session. Reserve image dimensions, lazy load below the fold and provide meaningful alt text.
+
+The typed static catalog lives in web/src/app/articles/manifest.ts. It is checked at build time and on import. Search matches every normalized term across title, category, description and keywords, displaying up to 20 results initially. The isolated search benchmark does not ship with the application.
 
 Illustrative manifest entry
 
@@ -62,21 +64,22 @@ Illustrative manifest entry
   "slug": "angular-css-entry-exit",
   "title": "Animating a dismissible notice in Angular",
   "description": "Coordinate CSS transitions with Angular view insertion and removal.",
+  "category": "Animations",
   "keywords": ["animate.enter", "animate.leave", "motion"],
   "contentType": "hybrid",
   "content": [
     {"type": "markdown", "location": "motion/intro.md"},
-    {"type": "component", "location": "notice-example"},
+    {"type": "component", "location": "notice"},
     {"type": "markdown", "location": "motion/practice.md"}
   ],
   "angularVersion": "21",
-  "image": "motion/notice.svg"
+  "image": {"src": "/articles/motion/entry.png", "alt": "A tile moves right and fades into view."}
 }
 ```
 
-Only version and image are optional. Validate unique stable IDs and slugs, nonempty ordered content and contentType matching markdown, component or hybrid. Resolve relative paths strictly under the article asset root. Component locations are keys in a static map to compiled lazy imports. Reject unknown keys, arbitrary import paths and malformed records at build time. Add a manifest entry and files for a new article. Add one registry mapping only for a new block type. Normalize case and whitespace and match every query term against the combined title, description and keywords.
+Only version and image are optional. Validate unique stable IDs and slugs, nonempty ordered content and contentType matching markdown, component or hybrid. Resolve relative paths strictly under the article asset root. Successful Markdown responses are cached in memory by validated path. A route effect aborts superseded fetches and suppresses late imports. Content references resolve concurrently and render in manifest order. Component locations are keys in a static map to compiled lazy imports. Reject unknown keys, arbitrary import paths and malformed records at build time. Add a manifest entry and files for a new article. Add one registry mapping only for a new block type. Normalize case and whitespace and match every query term against the combined title, description and keywords.
 
-Use one H1 from metadata. Both Markdown H2/H3 tokens and component heading descriptors (level, title and local key) enter a single ordered pass before rendering. Lazy component modules export descriptors alongside their component. Pass allocated IDs to the shared heading view by key. Slugify Unicode text, fall back to section, and try suffixes -2, -3 until globally unused, including literal suffix collisions. Render a labeled nested navigation list with real fragment links. After async render resolve the fragment, offset sticky headers and focus the target on explicit navigation. Test descriptor/DOM parity.
+Use one H1 from metadata. Both Markdown H2/H3 tokens and component heading descriptors (level and title in display order) enter a single ordered pass before rendering. Lazy component modules export descriptors alongside their component. Pass allocated sections to each component by descriptor order and pass the IDs to MarkdownView. Slugify Unicode text, fall back to section, and try suffixes -2, -3 until globally unused, including literal suffix collisions. Render a labeled nested navigation list with real fragment links. After async render resolve the fragment, offset sticky headers and focus the target on explicit navigation. Test descriptor/DOM parity.
 
 ## Rendering and state
 

@@ -16,7 +16,7 @@ test('desktop layout, persistent host, history and fallback', async ({ page }) =
   await page.goto('/');
   const main = page.getByRole('main');
   const panel = page.locator('#panel');
-  const nav = page.getByRole('navigation');
+  const nav = page.getByRole('navigation', {name:'Articles',exact:true});
   await expect(nav).toBeVisible();
   await expect(panel).toBeVisible();
   await fits(page);
@@ -31,7 +31,7 @@ test('desktop layout, persistent host, history and fallback', async ({ page }) =
   await expect(page.getByLabel('Open AI panel')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(panel).toBeVisible();
-  await nav.getByText('Understanding signals').click();
+  await nav.getByText('Understanding Angular signals').click();
   await expect(page.locator('h1')).toContainText('signals');
   await page.getByText('Skip to content').focus();
   await page.keyboard.press('Enter');
@@ -80,6 +80,7 @@ for (const width of [320, 390, 959]) {
     await expect(open).toBeVisible();
     await fits(page);
     if (width === 390) await capture(page, 'mobile');
+    await expect(page.locator("markdown-view").first()).toBeVisible();
     const y = await page.evaluate(() => { scrollTo(0, 130); return scrollY; });
     if (width === 320) expect(y).toBeGreaterThan(0);
     await open.focus();
@@ -97,11 +98,11 @@ for (const width of [320, 390, 959]) {
     await menu.click();
     await expect(page.getByLabel('Close articles')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(page.getByText('Component basics')).toBeFocused();
+    await expect(page.getByRole('link',{name:/Understanding Angular components/})).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(menu).toBeFocused();
     await menu.click();
-    await page.getByText('Understanding signals').click();
+    await page.getByText('Understanding Angular signals').click();
     await expect(page.locator('h1')).toContainText('signals');
     await expect(page.locator('#articles')).toBeHidden();
     await fits(page);

@@ -28,3 +28,7 @@ Phase 1 baseline verified 2026-12-25 with strict engine and peer checks. The loc
 Production audit returned zero findings. Full npm audit reported 13 moderate and 5 high development findings including transitive tar, htmlparser2, domutils, css-select and beasties. Angular CLI also brings deprecated glob 13.0.7. Angular 21 pins build tooling and several fixed dependency ranges require major changes. Avoid forced peer changes or untested major overrides. Critical CSS inlining is disabled. Use only trusted build inputs and the lockfile. Recheck advisories on Angular 21 updates and before handling external content. This remains a development supply-chain risk.
 
 npm also reported unclassified install hooks for esbuild, lmdb, msgpackr-extract and @parcel/watcher. No global allowlist was changed. The Node API has no external runtime dependencies.
+
+## Phase 4 verification
+
+The article reader uses the existing Angular 21.2.28 router and compiler, Marked 18.4.4 and Highlight.js 11.13.0. No new dependencies or lockfile changes. Node 24.24.0 and npm 11.21.3 remain isolated. Strict dependency resolution passed. Phase 4 npm audits repeated zero production findings and the same 13 moderate and five high development findings. Continue the mitigations above. See [article verification](reports/phase-04-report.md) and [authoring instructions](authoring.md).

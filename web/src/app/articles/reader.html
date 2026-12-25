@@ -1,0 +1,40 @@
+@if (article(); as entry) {
+  <div class="crumb"><a routerLink="/articles">Articles</a> <span aria-hidden="true">/</span> {{ entry.category }}</div>
+  <h1>{{ entry.title }}</h1>
+  <p class="lead">{{ entry.description }}</p>
+  @if (entry.angularVersion) { <div class="meta">Angular {{ entry.angularVersion }}</div> }
+  @if (entry.image; as image) {
+    <div class="art"><img [src]="image.src" [alt]="image.alt" width="1280" height="460" fetchpriority="high"/></div>
+  }
+  @if (page(); as content) {
+    <nav class="contents" aria-label="On this page">
+      <strong>On this page</strong>
+      <ol>
+        @for (topic of content.tree; track topic.id) {
+          <li><a [routerLink]="[]" [fragment]="topic.id" (click)="jump(topic.id)">{{ topic.title }}</a>
+            @if (topic.children.length) {
+              <ol>@for (child of topic.children; track child.id) {
+                <li><a [routerLink]="[]" [fragment]="child.id" (click)="jump(child.id)">{{ child.title }}</a></li>
+              }</ol>
+            }
+          </li>
+        }
+      </ol>
+    </nav>
+    @for (part of content.blocks; track $index) {
+      @if (part.component) {
+        <ng-container *ngComponentOutlet="part.component; inputs: part.inputs"/>
+      } @else {
+        <markdown-view [source]="part.source!" [policy]="content.policy" [headingIds]="part.ids!"/>
+      }
+    }
+  } @else if (failed()) {
+    <p role="alert">This article could not be loaded.</p>
+    <button (click)="retry.set(retry() + 1)">Try again</button>
+    <a routerLink="/articles">Browse articles</a>
+  } @else {
+    <p role="status">Loading article…</p>
+  }
+} @else {
+  <h1>Article not found</h1><a routerLink="/articles">Browse articles</a>
+}

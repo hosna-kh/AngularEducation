@@ -20,6 +20,7 @@
           "options": {
             "outputPath": "dist/web",
             "index": "src/index.html",
+            "assets": [{ "glob": "**/*", "input": "public" }],
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.json",
             "inlineStyleLanguage": "scss",
@@ -39,6 +40,11 @@
             "development": {
               "optimization": false,
               "sourceMap": true
+            },
+            "search": {
+              "browser": "checks/search.ts",
+              "tsConfig": "tsconfig.search.json",
+              "outputPath": "dist/search"
             },
             "content": {
               "browser": "checks/content.ts",

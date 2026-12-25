@@ -1,6 +1,6 @@
-# Local development · Phase 3
+# Local development · Phase 4
 
-This workspace contains a responsive Angular shell with temporary article routes and an inactive assistant panel and a loopback health API. Only mock mode is accepted. No chat endpoint, credentials or external provider are needed.
+This workspace contains a responsive Angular shell with three independent articles, a library, an inactive assistant panel and a loopback health API. Only mock mode is accepted. No chat endpoint, credentials or external provider are needed.
 
 ## Windows x64 setup
 
@@ -22,6 +22,19 @@ In each new PowerShell terminal run `. .\tools\use-node.ps1`. Then run `npm.cmd 
 
 The API reads optional server/.env at startup. See server/.env.example. PORT defaults to 3000. If changed, match web/proxy.conf.json and restore defaults before browser checks. Rebuild backend changes with `npm.cmd run build -w server`. Keep private values out of the web workspace.
 
+## Author an article
+
+Browse [the library](http://127.0.0.1:4200/articles) or open /articles/animations, /articles/signals or /articles/components directly. The root keeps the existing animation landing page.
+
+Add an entry to [manifest.ts](web/src/app/articles/manifest.ts). Supply a unique stable id and lowercase hyphenated slug, English title, description, category, keywords, contentType and ordered content. Angular version and image are optional. The title becomes the only H1.
+
+- **Markdown** Put UTF-8 files under web/public/articles. Use contentType `markdown` and references like `{ type: 'markdown', location: 'guides/state.md' }`. Use H2 sections and H3 subsections.
+- **Component** Use contentType `component` and a registered reference such as `{ type: 'component', location: 'components' }`. To register a new block, add a standalone component under web/src/app/articles/blocks with a required sections signal input. Export the component and ordered heading descriptors together. Add a literal lazy import in [registry.ts](web/src/app/articles/blocks/registry.ts). Follow notice.ts and bind each rendered heading to the corresponding allocated ID and title.
+- **Hybrid** Use contentType `hybrid` and interleave both reference types in display order. See the animations entry. Use existing keys without changing routes or reader logic.
+- **Images** Add an optimized local raster to web/public/articles and supply `image: { src: '/articles/guides/state.png', alt: 'Description of the illustrated change' }`. This displays the lead image and approves that exact path for the shared renderer. Prefer the existing 1280 × 460 proportions.
+
+Run the verification steps below and check the new deep link, mobile layout and contents links. See [authoring details](docs/authoring.md).
+
 ## Verification
 
 Stop manual servers first. From a runtime-enabled terminal run the following in order. The canary is synthetic.
@@ -37,4 +50,4 @@ npm.cmd run build -w web -- --configuration=content
 npm.cmd run e2e
 ```
 
-Browser tests launch both services and headless Edge. The e2e pre-script also builds the isolated content fixture automatically. Set $env:CAPTURE_CONTENT to 1 to refresh its screenshots. The optimized local tests intercept fixture requests. See [versions and constraints](docs/compatibility.md) and the [Phase 3 report](docs/reports/phase-03-report.md).
+Browser tests launch both services and headless Edge. The e2e pre-script builds the application, the isolated content fixture and a 500-entry search benchmark. Set $env:CAPTURE_ARTICLES to 1 to refresh article screenshots. Set $env:CAPTURE_CONTENT to 1 to refresh its screenshots. The optimized local tests intercept fixture requests. See [versions and constraints](docs/compatibility.md) and the [Phase 4 report](docs/reports/phase-04-report.md).

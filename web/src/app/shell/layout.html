@@ -31,15 +31,11 @@
 
   <dialog #navigation id="articles" aria-label="Article navigation"
     [attr.open]="compact() ? null : ''" (cancel)="$event.preventDefault(); dismiss()">
-    <div class="row"><strong>Articles</strong>
+    <div class="row">
       <button class="mobile" aria-label="Close articles" (click)="dismiss()"><app-icon name="close"/></button>
+      <a routerLink="/articles" (click)="dismiss()">All articles</a>
     </div>
-    <nav aria-label="Articles">
-      @for (sample of samples; track sample.path) {
-        <a [routerLink]="'/' + sample.path" routerLinkActive="current" ariaCurrentWhenActive="page"
-          (click)="dismiss()"><app-icon [name]="sample.icon"/>{{ sample.label }}</a>
-      }
-    </nav>
+    <article-search (selected)="dismiss()"/>
   </dialog>
 
   <main #reading id="reading" tabindex="-1"><article><router-outlet/></article></main>

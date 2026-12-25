@@ -2,6 +2,7 @@
   "name": "web",
   "private": true,
   "scripts": {
+    "prebuild": "vitest run checks/articles.test.ts",
     "start": "ng serve --host 127.0.0.1",
     "build": "ng build",
     "typecheck": "ngc -p tsconfig.json --noEmit && tsc -p tsconfig.checks.json",

@@ -58,7 +58,10 @@ export class MarkdownBuffer {
       const raw = tail.slice(offset, offset + token.raw.length);
       const original = raw === token.raw ? raw : originalSlice(tail.slice(offset), token.raw);
       offset += original.length;
-      if (original.includes('\r')) token.raw = original;
+      if (original.includes('\r')) {
+        token.raw = original;
+        if (token.type === 'list' || token.type === 'blockquote') restoreNestedLines(token);
+      }
       if (token.type === 'space') continue;
       const id = token.type === 'heading' ? headingIds[heading++] : undefined;
       blocks.push({ token, id });
@@ -72,6 +75,25 @@ export class MarkdownBuffer {
     }
     return [...this.stable, ...blocks];
   }
+}
+
+// Marked strips container markers before lexing nested fences. Match those
+// de-indented lines in document order and restore only the original separators.
+function restoreNestedLines(container: Token) {
+  const lines = container.raw.split(/(?<=\n)/);
+  let cursor = 0;
+  marked.walkTokens([container], token => {
+    if (token.type !== 'code') return;
+    const parts = token.raw.split('\n');
+    const start = lines.findIndex((line, index) =>
+      index >= cursor && line.replace(/\r?\n$/, '').endsWith(parts[0]!));
+    if (start < 0) return;
+    token.raw = parts.map((part, i) => {
+      if (i === parts.length - 1) return part;
+      return part + (lines[start + i]?.endsWith('\r\n') ? '\r\n' : '\n');
+    }).join('');
+    cursor = start + parts.length - Number(parts.at(-1) === '');
+  });
 }
 
 function originalSlice(source: string, normalized: string) {
