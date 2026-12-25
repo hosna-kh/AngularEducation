@@ -1,0 +1,147 @@
+[
+  {
+    "file": "01-success",
+    "time": "2026-12-25T16:28:10.642Z",
+    "url": "http://127.0.0.1:14411/api/ai/chat",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "text/event-stream"
+    },
+    "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"Show a counter example.\"}]}",
+    "scenario": "success",
+    "delayMs": 100,
+    "status": 200,
+    "responseHeaders": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-type": "text/event-stream; charset=utf-8",
+      "date": "Fri, 25 Dec 2026 16:28:10 GMT",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked",
+      "x-accel-buffering": "no",
+      "x-content-type-options": "nosniff"
+    },
+    "firstMs": 156.75,
+    "reads": 17,
+    "bytes": 1143,
+    "frames": 18,
+    "terminal": "done"
+  },
+  {
+    "file": "02-markdown-code",
+    "time": "2026-12-25T16:28:12.530Z",
+    "url": "http://127.0.0.1:14413/api/ai/chat",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "text/event-stream"
+    },
+    "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"Show Markdown with code blocks in six languages.\"}]}",
+    "scenario": "fragmented",
+    "delayMs": 5,
+    "status": 200,
+    "responseHeaders": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-type": "text/event-stream; charset=utf-8",
+      "date": "Fri, 25 Dec 2026 16:28:12 GMT",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked",
+      "x-accel-buffering": "no",
+      "x-content-type-options": "nosniff"
+    },
+    "firstMs": 23.42,
+    "reads": 392,
+    "bytes": 16812,
+    "frames": 393,
+    "terminal": "done"
+  },
+  {
+    "file": "03-mixed",
+    "time": "2026-12-25T16:28:18.684Z",
+    "url": "http://127.0.0.1:14415/api/ai/chat",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "text/event-stream"
+    },
+    "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"یک مثال شمارنده با TypeScript نشان بده.\"}]}",
+    "scenario": "success",
+    "delayMs": 100,
+    "status": 200,
+    "responseHeaders": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-type": "text/event-stream; charset=utf-8",
+      "date": "Fri, 25 Dec 2026 16:28:18 GMT",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked",
+      "x-accel-buffering": "no",
+      "x-content-type-options": "nosniff"
+    },
+    "firstMs": 119.88,
+    "reads": 17,
+    "bytes": 1192,
+    "frames": 18,
+    "terminal": "done"
+  },
+  {
+    "file": "04-partial-error",
+    "time": "2026-12-25T16:28:20.561Z",
+    "url": "http://127.0.0.1:14417/api/ai/chat",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "text/event-stream"
+    },
+    "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"Show a counter example.\"}]}",
+    "scenario": "partialError",
+    "delayMs": 100,
+    "status": 200,
+    "responseHeaders": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-type": "text/event-stream; charset=utf-8",
+      "date": "Fri, 25 Dec 2026 16:28:20 GMT",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked",
+      "x-accel-buffering": "no",
+      "x-content-type-options": "nosniff"
+    },
+    "firstMs": 124.2,
+    "reads": 1,
+    "bytes": 175,
+    "frames": 2,
+    "terminal": "error"
+  },
+  {
+    "file": "05-cancelled",
+    "time": "2026-12-25T16:28:20.688Z",
+    "url": "http://127.0.0.1:14420/api/ai/chat",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "text/event-stream"
+    },
+    "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"Show a counter example.\"}]}",
+    "scenario": "slow",
+    "delayMs": 100,
+    "status": 200,
+    "responseHeaders": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-type": "text/event-stream; charset=utf-8",
+      "date": "Fri, 25 Dec 2026 16:28:21 GMT",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked",
+      "x-accel-buffering": "no",
+      "x-content-type-options": "nosniff"
+    },
+    "firstMs": 513.52,
+    "reads": 1,
+    "bytes": 64,
+    "frames": 1,
+    "terminal": "delta"
+  }
+]

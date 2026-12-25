@@ -1,6 +1,6 @@
-# Local development · Phase 4
+# Local development · Phase 5
 
-This workspace contains a responsive Angular shell with three independent articles, a library, an inactive assistant panel and a loopback health API. Only mock mode is accepted. No chat endpoint, credentials or external provider are needed.
+This workspace contains a responsive Angular shell with three independent articles, a library, an inactive assistant panel and a loopback health API. The backend provides a simulated programming stream. The Angular assistant remains a placeholder. No credentials or external provider are needed.
 
 ## Windows x64 setup
 
@@ -21,6 +21,28 @@ The script verifies the archive SHA-256 against the pinned value before extracti
 In each new PowerShell terminal run `. .\tools\use-node.ps1`. Then run `npm.cmd run server` in one and `npm.cmd run web` in the other. Open http://127.0.0.1:4200 and check /api/health via that origin or directly on http://127.0.0.1:3000/api/health. Expect status ok and provider mock. Stop each process with Ctrl+C.
 
 The API reads optional server/.env at startup. See server/.env.example. PORT defaults to 3000. If changed, match web/proxy.conf.json and restore defaults before browser checks. Rebuild backend changes with `npm.cmd run build -w server`. Keep private values out of the web workspace.
+
+## Local mock stream
+
+From the repository root in PowerShell, run the following after dependency installation.
+
+```powershell
+. .\tools\use-node.ps1
+npm.cmd run build -w server
+npm.cmd run server
+```
+
+In another PowerShell terminal at the same root, send the checked-in synthetic request. The file avoids Windows JSON quoting problems. Use curl.exe with no output buffering.
+
+```powershell
+curl.exe --noproxy "*" -sS -N -H "Content-Type: application/json" -H "Accept: text/event-stream" --data-binary "@contracts/fixtures/question.json" http://127.0.0.1:3000/api/ai/chat
+```
+
+The [request](contracts/fixtures/question.json) contains `{"messages":[{"role":"user","content":"Show a counter example."}]}`. Expect successive delta events and one done event. Press Ctrl+C in the curl terminal before completion to disconnect. The server stops its mock timer. A disconnected reader cannot expect a terminal event. Press Ctrl+C in the server terminal to shut down the API.
+
+To slow the demonstration, set `MOCK_DELAY_MS=500` in server/.env and restart the API. Copy missing defaults from [server/.env.example](server/.env.example) without overwriting existing settings. AI_PROVIDER must be mock. The [API guide](docs/mock-api.md) lists all limits, status codes, SSE examples and Phase 6 requirements. The existing development proxy also forwards /api/ai/chat via port 4200. No frontend stream consumer is installed.
+
+For backend checks run `npm.cmd test -w server` after enabling the isolated runtime. To repeat the measurement probe after building, use `node --expose-gc server/test/measure.mjs`. Tests use ephemeral loopback ports. No external service is contacted.
 
 ## Author an article
 
@@ -50,4 +72,4 @@ npm.cmd run build -w web -- --configuration=content
 npm.cmd run e2e
 ```
 
-Browser tests launch both services and headless Edge. The e2e pre-script builds the application, the isolated content fixture and a 500-entry search benchmark. Set $env:CAPTURE_ARTICLES to 1 to refresh article screenshots. Set $env:CAPTURE_CONTENT to 1 to refresh its screenshots. The optimized local tests intercept fixture requests. See [versions and constraints](docs/compatibility.md) and the [Phase 4 report](docs/reports/phase-04-report.md).
+Browser tests launch both services and headless Edge. The e2e pre-script builds the application, the isolated content fixture and a 500-entry search benchmark. Set $env:CAPTURE_ARTICLES to 1 to refresh article screenshots. Set $env:CAPTURE_CONTENT to 1 to refresh its screenshots. The optimized local tests intercept fixture requests. See [versions and constraints](docs/compatibility.md) and the [Phase 5 report](docs/reports/phase-05-report.md).

@@ -1,0 +1,54 @@
+event: delta
+data: {"seq":1,"text":"Simulated response (mock"}
+
+event: delta
+data: {"seq":2,"text":") 🧪\n\n## A small counter\n"}
+
+event: delta
+data: {"seq":3,"text":"\n- Read `count`.\n- Add o"}
+
+event: delta
+data: {"seq":4,"text":"ne to the current value."}
+
+event: delta
+data: {"seq":5,"text":"\n\n```typescript\nconst ne"}
+
+event: delta
+data: {"seq":6,"text":"xt = (count: number) => "}
+
+event: delta
+data: {"seq":7,"text":"count + 1;\n```\n\n```javas"}
+
+event: delta
+data: {"seq":8,"text":"cript\nconst next = count"}
+
+event: delta
+data: {"seq":9,"text":" => count + 1;\n```\n\n```h"}
+
+event: delta
+data: {"seq":10,"text":"tml\n<output>1</output>\n`"}
+
+event: delta
+data: {"seq":11,"text":"``\n\n```css\noutput { font"}
+
+event: delta
+data: {"seq":12,"text":"-weight: bold; }\n```\n\n``"}
+
+event: delta
+data: {"seq":13,"text":"`csharp\nint Next(int cou"}
+
+event: delta
+data: {"seq":14,"text":"nt) => count + 1;\n```\n\n`"}
+
+event: delta
+data: {"seq":15,"text":"``python\ndef next_count("}
+
+event: delta
+data: {"seq":16,"text":"count):\n    return count"}
+
+event: delta
+data: {"seq":17,"text":" + 1\n```"}
+
+event: done
+data: {"seq":18}
+

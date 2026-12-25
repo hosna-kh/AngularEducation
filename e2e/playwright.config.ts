@@ -10,7 +10,8 @@ export default defineConfig({
     {
       command: 'npm run server',
       cwd: '..',
-      env: { AI_PROVIDER: 'mock', PORT: '3000', API_KEY: 'phase-one-private-canary' },
+      env: { AI_PROVIDER: 'mock', PORT: '3000', API_KEY: 'phase-one-private-canary',
+        MAX_STREAMS: '1', MOCK_DELAY_MS: '100', REQUESTS_PER_MINUTE: '30' },
       url: 'http://127.0.0.1:3000/api/health',
     },
     {

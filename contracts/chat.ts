@@ -7,10 +7,31 @@ export interface ChatRequest {
   messages: ChatMessage[];
 }
 
+export type StreamErrorCode = 'provider_error' | 'refused' | 'output_limit' | 'incomplete' | 'timeout' | 'cancelled';
+export type RequestErrorCode = StreamErrorCode | 'invalid_request' | 'forbidden' | 'method' |
+  'unsupported_media' | 'too_large' | 'context_limit' | 'rate_limit' | 'busy' | 'quota';
+
+export interface ChatError {
+  code: RequestErrorCode;
+  message: string;
+}
+
+export interface ChatConfig {
+  mode: 'mock';
+  maxInputUnits: number;
+  maxMessageBytes: number;
+  maxContextBytes: number;
+  maxBodyBytes: number;
+  maxPairs: number;
+  visibleTurns: number;
+  visibleBytes: number;
+  clientTimeoutMs: number;
+}
+
 export type ChatEvent =
   | { event: 'delta'; data: { seq: number; text: string } }
   | { event: 'done'; data: { seq: number } }
-  | { event: 'error'; data: { seq: number; code: string; message: string } };
+  | { event: 'error'; data: { seq: number; code: StreamErrorCode; message: string } };
 
 export interface Health {
   status: 'ok';

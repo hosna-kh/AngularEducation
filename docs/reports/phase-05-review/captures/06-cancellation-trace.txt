@@ -1,0 +1,44 @@
+[
+  {
+    "ms": 513.57,
+    "action": "received SSE frame",
+    "active": 1,
+    "emitted": 1
+  },
+  {
+    "ms": 513.58,
+    "action": "calling AbortController.abort()",
+    "active": 1
+  },
+  {
+    "ms": 515.8,
+    "action": "client read rejected",
+    "active": 1,
+    "name": "AbortError"
+  },
+  {
+    "ms": 517.03,
+    "action": "provider signal aborted",
+    "active": 1
+  },
+  {
+    "ms": 517.15,
+    "action": "provider iterator closed",
+    "active": 1,
+    "emitted": 1
+  },
+  {
+    "ms": 528.35,
+    "action": "cleanup check",
+    "active": 0,
+    "closed": true,
+    "aborted": true,
+    "emitted": 1
+  },
+  {
+    "ms": 1189.78,
+    "action": "after another slow-provider interval",
+    "active": 0,
+    "emitted": 1
+  }
+]

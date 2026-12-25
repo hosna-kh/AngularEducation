@@ -1,0 +1,3 @@
+event: delta
+data: {"seq":1,"text":"Simulated response (mock"}
+

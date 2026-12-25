@@ -1,0 +1,6 @@
+event: delta
+data: {"seq":1,"text":"Simulated response (mock"}
+
+event: error
+data: {"seq":2,"code":"provider_error","message":"The provider could not complete the request."}
+

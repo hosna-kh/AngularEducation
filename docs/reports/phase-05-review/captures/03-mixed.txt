@@ -1,0 +1,54 @@
+event: delta
+data: {"seq":1,"text":"پاسخ شبیه‌سازی‌شده (Mock"}
+
+event: delta
+data: {"seq":2,"text":") 🧪\n\n## شمارنده\n\n- مقدار"}
+
+event: delta
+data: {"seq":3,"text":" `count` را بخوانید.\n- ی"}
+
+event: delta
+data: {"seq":4,"text":"ک واحد اضافه کنید.\n\n```t"}
+
+event: delta
+data: {"seq":5,"text":"ypescript\nconst next = ("}
+
+event: delta
+data: {"seq":6,"text":"count: number) => count "}
+
+event: delta
+data: {"seq":7,"text":"+ 1;\n```\n\n```javascript\n"}
+
+event: delta
+data: {"seq":8,"text":"const next = count => co"}
+
+event: delta
+data: {"seq":9,"text":"unt + 1;\n```\n\n```html\n<o"}
+
+event: delta
+data: {"seq":10,"text":"utput>1</output>\n```\n\n``"}
+
+event: delta
+data: {"seq":11,"text":"`css\noutput { font-weigh"}
+
+event: delta
+data: {"seq":12,"text":"t: bold; }\n```\n\n```cshar"}
+
+event: delta
+data: {"seq":13,"text":"p\nint Next(int count) =>"}
+
+event: delta
+data: {"seq":14,"text":" count + 1;\n```\n\n```pyth"}
+
+event: delta
+data: {"seq":15,"text":"on\ndef next_count(count)"}
+
+event: delta
+data: {"seq":16,"text":":\n    return count + 1\n`"}
+
+event: delta
+data: {"seq":17,"text":"``"}
+
+event: done
+data: {"seq":18}
+
