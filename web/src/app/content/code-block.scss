@@ -1,0 +1,30 @@
+content-code {
+  display: block;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  margin: 1.25rem 0;
+  .code-bar {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .4rem .8rem;
+    color: var(--muted);
+    font-size: .88rem;
+    border-bottom: 1px solid var(--line);
+    span:first-child { font-weight: 600; }
+    button { margin-left: auto; color: var(--accent); flex-shrink: 0; }
+  }
+  pre {
+    overflow: auto;
+    max-height: 28rem;
+    padding: 1rem;
+    font: .95rem/1.65 Consolas, monospace;
+    margin: 0;
+    tab-size: 2;
+  }
+  .hljs-keyword, .hljs-tag, .hljs-literal { color: var(--accent); font-weight: 600; }
+  .hljs-string, .hljs-attr, .hljs-number { color: light-dark(#00674f, #73ebca); }
+  .hljs-title, .hljs-name, .hljs-built_in, .hljs-type { color: light-dark(#a3314f, #ffabc6); }
+  .hljs-comment { color: var(--muted); font-style: italic; }
+}

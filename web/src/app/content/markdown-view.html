@@ -1,0 +1,79 @@
+@for (block of blocks(); track $index) {
+  <ng-container *ngTemplateOutlet="node; context: { $implicit: block.token, id: block.id }"/>
+}
+
+<ng-template #sequence let-items>
+  @for (item of items; track $index) {
+    <ng-container *ngTemplateOutlet="node; context: { $implicit: item }"/>
+  }
+</ng-template>
+
+<ng-template #node let-t let-id="id">
+  <ng-template #children><ng-container *ngTemplateOutlet="sequence; context: { $implicit: t.tokens }"/></ng-template>
+  @switch (t.type) {
+    @case ('heading') {
+      @switch (t.depth) {
+        @case (1) { <h1 dir="auto" [attr.id]="id"><ng-container *ngTemplateOutlet="children"/></h1> }
+        @case (2) { <h2 dir="auto" [attr.id]="id"><ng-container *ngTemplateOutlet="children"/></h2> }
+        @case (3) { <h3 dir="auto" [attr.id]="id"><ng-container *ngTemplateOutlet="children"/></h3> }
+        @case (4) { <h4 dir="auto" [attr.id]="id"><ng-container *ngTemplateOutlet="children"/></h4> }
+        @case (5) { <h5 dir="auto" [attr.id]="id"><ng-container *ngTemplateOutlet="children"/></h5> }
+        @case (6) { <h6 dir="auto" [attr.id]="id"><ng-container *ngTemplateOutlet="children"/></h6> }
+      }
+    }
+    @case ('paragraph') { <p dir="auto"><ng-container *ngTemplateOutlet="children"/></p> }
+    @case ('strong') { <strong><ng-container *ngTemplateOutlet="children"/></strong> }
+    @case ('em') { <em><ng-container *ngTemplateOutlet="children"/></em> }
+    @case ('blockquote') { <blockquote dir="auto"><ng-container *ngTemplateOutlet="children"/></blockquote> }
+    @case ('list') {
+      <ng-template #items>
+        @for (item of t.items; track $index) {
+          <li dir="auto"><ng-container *ngTemplateOutlet="sequence; context: { $implicit: item.tokens }"/></li>
+        }
+      </ng-template>
+      @if (t.ordered) { <ol dir="auto" [start]="t.start"><ng-container *ngTemplateOutlet="items"/></ol> }
+      @else { <ul dir="auto"><ng-container *ngTemplateOutlet="items"/></ul> }
+    }
+    @case ('table') {
+      <div class="scroll" tabindex="0" role="region" aria-label="Data table">
+        <table dir="auto">
+          <thead><tr>@for (cell of t.header; track $index) {
+            <th scope="col" dir="auto"><ng-container *ngTemplateOutlet="sequence; context: { $implicit: cell.tokens }"/></th>
+          }</tr></thead>
+          <tbody>@for (row of t.rows; track $index) {
+            <tr>@for (cell of row; track $index) {
+              <td dir="auto"><ng-container *ngTemplateOutlet="sequence; context: { $implicit: cell.tokens }"/></td>
+            }</tr>
+          }</tbody>
+        </table>
+      </div>
+    }
+    @case ('codespan') { <bdi dir="ltr"><code>{{ t.text }}</code></bdi> }
+    @case ('code') {
+      @let code = fence(t);
+      <content-code [source]="code.source" [label]="t.lang || ''" [closed]="code.closed"/>
+    }
+    @case ('link') {
+      @if (t.raw.startsWith('[') && linkTarget(t.href, policy()); as href) {
+        <a [href]="href" rel="noreferrer noopener"><ng-container *ngTemplateOutlet="children"/></a>
+      } @else { <ng-container *ngTemplateOutlet="children"/> }
+    }
+    @case ('image') {
+      @if (imageSource(t.href, policy()); as src) {
+        <img [src]="src" [alt]="t.text" loading="lazy"/>
+      } @else { <span>{{ t.text }}</span> }
+    }
+    @case ('br') { <br/> }
+    @case ('hr') { <hr/> }
+    @case ('space') {}
+    @case ('text') {
+      @if (t.tokens) { <ng-container *ngTemplateOutlet="children"/> }
+      @else {
+        <span class="literal" [attr.dir]="t.literal ? 'auto' : null">@for (part of mixedRuns(t.text); track $index) {
+          @if ($odd) {<bdi dir="ltr">{{ part }}</bdi>} @else {<ng-container>{{ part }}</ng-container>}
+        }</span>
+      }
+    }
+    @default { <span class="literal">{{ t.raw }}</span> }
+  }
+</ng-template>

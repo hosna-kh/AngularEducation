@@ -1,0 +1,55 @@
+<div class="shell" [attr.data-theme]="theme.mode()" [class.expanded]="!pinned()" (keydown)="wrapFocus($event)">
+  <a class="skip" href="#reading" (click)="$event.preventDefault(); reading.focus()">Skip to content</a>
+  <header>
+    <button class="mobile" aria-label="Open articles" aria-controls="articles"
+      [attr.aria-expanded]="modal() === 'navigation'" (click)="open('navigation')"><app-icon name="menu"/></button>
+    <a class="brand" aria-label="Angular articles home" routerLink="/">
+      <svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true">
+        <defs><linearGradient id="mark" x2="1" y2=".6">
+          <stop stop-color="#f42c65"/><stop offset="1" stop-color="#8337ff"/>
+        </linearGradient></defs>
+        <path fill="url(#mark)" d="M16 0 31 6 28 26 16 33 4 26 1 6Z"/>
+        <path stroke="white" fill="none" stroke-width="3" d="M8 24 16 7 24 24M11 19H21"/>
+      </svg>
+      <span>Angular <b>Articles</b></span>
+    </a>
+    <div class="themes" role="group" aria-label="Theme">
+      @for (mode of modes; track mode) {
+        <button [attr.aria-label]="mode + ' theme'" [title]="mode + ' theme'"
+          [attr.aria-pressed]="theme.mode() === mode" (click)="theme.select(mode)">
+          <app-icon [name]="mode"/>
+        </button>
+      }
+    </div>
+    <button #toggle class="toggle" aria-controls="panel"
+      [attr.aria-expanded]="compact() ? modal() === 'assistant' : pinned()"
+      [attr.aria-label]="!compact() && pinned() ? 'Close AI panel' : 'Open AI panel'"
+      (click)="!compact() && pinned() ? closeAssistant(toggle) : open('assistant')">
+      <app-icon name="spark"/><span>AI chat</span>
+    </button>
+  </header>
+
+  <dialog #navigation id="articles" aria-label="Article navigation"
+    [attr.open]="compact() ? null : ''" (cancel)="$event.preventDefault(); dismiss()">
+    <div class="row"><strong>Articles</strong>
+      <button class="mobile" aria-label="Close articles" (click)="dismiss()"><app-icon name="close"/></button>
+    </div>
+    <nav aria-label="Articles">
+      @for (sample of samples; track sample.path) {
+        <a [routerLink]="'/' + sample.path" routerLinkActive="current" ariaCurrentWhenActive="page"
+          (click)="dismiss()"><app-icon [name]="sample.icon"/>{{ sample.label }}</a>
+      }
+    </nav>
+  </dialog>
+
+  <main #reading id="reading" tabindex="-1"><article><router-outlet/></article></main>
+
+  <dialog #assistant id="panel" aria-labelledby="panel-title"
+    [attr.open]="!compact() && pinned() ? '' : null" (cancel)="$event.preventDefault(); dismiss()">
+    <div class="row">
+      <h2 id="panel-title"><app-icon name="spark"/>AI assistant</h2>
+      <button aria-label="Dismiss AI panel" (click)="closeAssistant(toggle)"><app-icon name="close"/></button>
+    </div>
+    <assistant-host/>
+  </dialog>
+</div>

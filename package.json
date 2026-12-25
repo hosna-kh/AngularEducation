@@ -1,0 +1,26 @@
+{
+  "name": "local-foundation",
+  "private": true,
+  "workspaces": [
+    "web",
+    "server"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "web": "npm run start -w web",
+    "server": "npm run start -w server",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces && tsc -p e2e",
+    "test": "npm test --workspaces",
+    "pree2e": "npm run build -w web -- --configuration=content",
+    "e2e": "playwright test -c e2e/playwright.config.ts --workers=1",
+    "verify": "node checks/verify.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "24",
+    "typescript": "~5.9.3"
+  }
+}
