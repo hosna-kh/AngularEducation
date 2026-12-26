@@ -306,3 +306,28 @@ test('tighter context keeps earlier turns visible through route cycles and page 
   console.log('Page lifecycle listeners and browser heap bytes',JSON.stringify({initial,cycled,cleared}));
   await cdp.detach();
 });
+
+test('desktop attachments from picker and drop survive into a mock follow-up',async({page})=>{
+  await page.setViewportSize({width:1440,height:960});
+  await open(page);
+  await expect(page.locator('#panel .badge')).toHaveText('Mock mode');
+  const calls=requests(page);
+  const picker=page.waitForEvent('filechooser');
+  await page.getByRole('button',{name:'Attach files'}).click();
+  await (await picker).setFiles(['a.ts','b.html'].map(name=>({name,mimeType:'text/plain',buffer:Buffer.from(name)})));
+  await page.getByRole('button',{name:'Remove b.html'}).click();
+  await page.locator('#panel .composer').evaluate(el=>{
+    const dataTransfer=new DataTransfer();
+    dataTransfer.items.add(new File(['.x{}'],'a.css'));
+    el.dispatchEvent(new DragEvent('drop',{dataTransfer,bubbles:true,cancelable:true}));
+  });
+  await expect(page.getByRole('button',{name:'Remove a.css'})).toBeVisible();
+  await ask(page,'Review these files');
+  await expect(progress(page)).toHaveText('Response complete',{timeout:15000});
+  await expect(page.locator('.question .filename')).toHaveText(['a.ts','a.css']);
+  const files=[{name:'a.ts',content:'a.ts'},{name:'a.css',content:'.x{}'}];
+  expect(calls[0]?.postDataJSON().messages[0].attachments).toEqual(files);
+  await ask(page,'Explain the change');
+  await expect.poll(()=>calls.length).toBe(2);
+  expect(calls[1]?.postDataJSON().messages[0].attachments).toEqual(files);
+});

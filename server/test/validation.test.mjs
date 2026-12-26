@@ -33,6 +33,22 @@ test('bad schema, roles, message order, extra fields and JSON never enter provid
   assert.equal(calls,0);
 });
 
+test('optional attachments accept supported text files and reject malformed or unsupported files',()=>{
+  const config=readConfig({MAX_CONTEXT_BYTES:'500',MAX_MESSAGE_BYTES:'500',OUTPUT_BYTES:'200'});
+  const messages=[user('Fix these files')];
+  const attachments=[{name:'component.ts',content:'export class Example {}'},
+    {name:'view.html',content:'<p>Example</p>'},{name:'theme.scss',content:'.x { color: red }'},
+    {name:'data.json',content:'{}'},{name:'notes.log',content:'ok'}];
+  assert.deepEqual(JSON.parse(validate({messages,attachments},config)[0].content.split('Attachments (JSON):\n')[1]),attachments);
+  assert.deepEqual(validate({messages},config),messages);
+  for(const bad of [
+    [{name:'x.exe',content:'x'}],[{name:'x.ts',content:'a\0b'}],[{name:'../x.ts',content:'x'}],
+    [{name:'x.ts',content:'x',extra:true}],[{name:'x.ts',content:3}],
+    Array.from({length:6},(_,i)=>({name:`${i}.txt`,content:'x'})),
+    [{name:'big.txt',content:'x'.repeat(501)}],
+  ]) assert.throws(()=>validate({messages,attachments:bad},config));
+});
+
 test('unit, UTF-8 byte, total and five-pair boundaries preserve code',()=>{
   const config = readConfig({MAX_INPUT_UNITS:'8',MAX_MESSAGE_BYTES:'8',MAX_CONTEXT_BYTES:'12',OUTPUT_BYTES:'4'});
   const valid = {messages:[user('  code  ')]};
@@ -49,7 +65,7 @@ test('unit, UTF-8 byte, total and five-pair boundaries preserve code',()=>{
 test('methods, origin and body guards, config projection, no CORS',async t=>{
   const {post,url,base} = await local(t,{MAX_BODY_BYTES:'120',MAX_CONTEXT_BYTES:'70',MAX_MESSAGE_BYTES:'50',OUTPUT_BYTES:'20',API_KEY:'sensitive'});
   const config = await (await fetch(base+'/api/ai/config')).json();
-  assert.deepEqual(config,{ mode:'mock', maxInputUnits:16000,maxMessageBytes:50,outputBytes:20,
+  assert.deepEqual(config,{ maxAttachmentBytes:16384,maxTotalAttachmentBytes:49152,mode:'mock', maxInputUnits:16000,maxMessageBytes:50,outputBytes:20,
     maxContextBytes:70,maxBodyBytes:120,maxPairs:5,visibleTurns:30,visibleBytes:524288,clientTimeoutMs:65000 });
   assert.equal((await fetch(url)).status,405);
   for (const [extra,status] of [[{Origin:'https://invalid.test'},403],[{Origin:'null'},403],
@@ -84,7 +100,8 @@ test('socket rejects foreign host, chunked overflow and idle upload',async t=>{
 
 test('rolling minute and UTC reservations use a deterministic clock',()=>{
   let now = Date.UTC(2026,1,1);
-  const config = readConfig({REQUESTS_PER_MINUTE:'1',DAILY_REQUESTS:'2',DAILY_TOKENS:'3000'});
+  const config = readConfig({REQUESTS_PER_MINUTE:'1',DAILY_REQUESTS:'2',DAILY_TOKENS:'3000',
+    OUTPUT_TOKENS:'1000'});
   const limits = new Limits(config,()=>now);
   limits.checkRate('a');
   limits.checkRate('b');
@@ -100,4 +117,32 @@ test('rolling minute and UTC reservations use a deterministic clock',()=>{
   limits.reserve(1)();
   assert.throws(()=>limits.reserve(1),{code:'quota'});
   new Limits(config,()=>now).reserve(1)();
+});
+
+test('file content, names and JSON framing count for retained turns and quota', async()=>{
+  const {prepare}=await import('../dist/server/src/ai/chat.js');
+  const config=readConfig({});
+  const files=[{name:'a.ts',content:'x\n"y"'},{name:'b.ts',content:'z'}];
+  const old={...user('review'),attachments:files};
+  const latest=user('follow up');
+  const history=validate({messages:[old,{role:'assistant',content:'ok'},latest]},config);
+  const provider=new MockProvider(1);
+  const signal=new AbortController().signal;
+  const full=prepare(history,config,provider,signal);
+  const cost=provider.inputCost(full.request.instructions,history);
+  assert.equal(full.reservation,cost+full.request.maxOutputTokens);
+  assert.deepEqual(JSON.parse(full.request.messages[0].content.split('Attachments (JSON):\n')[1]),files);
+  assert.deepEqual(prepare(history,{...config,inputTokens:cost-1},provider,signal).request.messages,[latest]);
+  const current=validate({messages:[user('review')],attachments:files},config);
+  const exact=provider.inputCost(full.request.instructions,current);
+  assert.deepEqual(prepare(current,{...config,inputTokens:exact},provider,signal).request.messages,current);
+  assert.throws(()=>prepare(current,{...config,inputTokens:exact-1},provider,signal),{code:'context_limit'});
+});
+
+test('attachment size limits count UTF-8 bytes per file and across turns',()=>{
+  const config=readConfig({MAX_ATTACHMENT_BYTES:'4',MAX_TOTAL_ATTACHMENT_BYTES:'6'});
+  const turn=content=>({...user('q'),attachments:[{name:'x.txt',content}]});
+  assert.equal(validate({messages:[turn('🙂')]},config).length,1);
+  assert.throws(()=>validate({messages:[turn('🙂a')]},config),{code:'too_large'});
+  assert.throws(()=>validate({messages:[turn('🙂'),{role:'assistant',content:'ok'},turn('abc')]},config),{code:'too_large'});
 });

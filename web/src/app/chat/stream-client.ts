@@ -20,7 +20,7 @@ export async function configuration(signal: AbortSignal): Promise<ChatConfig> {
 }
 
 export async function stream(body: string, signal: AbortSignal, limit: number,
-                             append: (delta: string, size: number) => void) {
+                             append: (delta: string, size: number) => void, omitted?: (count:number) => void) {
   const response = await fetch('/api/ai/chat', {
     ...options, signal, method:'POST', body,
     headers:{'Content-Type':'application/json', Accept:'text/event-stream'},
@@ -33,6 +33,8 @@ export async function stream(body: string, signal: AbortSignal, limit: number,
     if (!response.bodyUsed) await response.body?.cancel();
     throw new ChatFailure('Unexpected chat response. Check the local backend.');
   }
+  const count = Number(response.headers.get('X-Omitted-Pairs'));
+  if (Number.isSafeInteger(count) && count > 0) omitted?.(count);
   const reader = response.body.getReader();
   const parser = new EventParser();
   let total = 0;

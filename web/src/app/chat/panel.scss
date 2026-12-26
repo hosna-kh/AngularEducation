@@ -48,3 +48,4 @@ small { color:var(--muted); font-size:.78rem; }
   .footer { padding-bottom:.25rem; }
   .composer > div { justify-content:end; }
 }
+.filename { display:block; } .file span { overflow-wrap:anywhere; } .file small { opacity:.8; }

@@ -1,6 +1,7 @@
 import type { ChatMessage } from '../../../contracts/chat.js';
 import type { Config } from '../config.js';
 import { Failure } from '../errors.js';
+import { retrieve } from './retrieval.js';
 import { instructions } from './prompt.js';
 import type { Generation, Provider } from './provider.js';
 
@@ -15,8 +16,24 @@ export function prepare(messages: ChatMessage[], config: Config, provider: Provi
     tokens = provider.inputCost(instructions, context);
   }
   if (tokens > input) throw new Failure('context_limit');
+  const tokensBase = tokens;
+  let system = instructions;
+  if (config.ragEnabled) {
+    const prefix = '\n\nLocal reference data. Use applicable facts only.\n';
+    for (const section of retrieve(messages.at(-1)!.content)) {
+      const candidate = system + (system === instructions ? prefix : '\n\n') + section;
+      // Use the provider's own estimate, including the reference label and separators.
+      const cost = provider.inputCost(candidate, context);
+      const addedBytes = Buffer.byteLength(candidate.slice(instructions.length));
+      if (Math.ceil(addedBytes / 4) <= 768 && cost - tokensBase <= 768 && cost <= input) {
+        system = candidate;
+        tokens = cost;
+      }
+    }
+  }
   return {
-    request: { messages: context, instructions, maxOutputTokens: output, signal },
+    request: { messages: context, instructions: system, maxOutputTokens: output, signal },
+    omittedPairs: (messages.length - context.length) / 2,
     reservation: tokens + output,
   };
 }

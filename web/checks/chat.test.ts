@@ -173,3 +173,22 @@ test('Stop before first byte wins over late rejection, setup gates generation',a
   expect(chat.status()).toBe('interrupted');
   expect(chat.turns()[0]!.error).toBeUndefined();
 });
+
+test('file selection is atomic and failed requests preserve the draft and files',async()=>{
+  const chat=new Conversation();
+  chat.config.set({...config,maxAttachmentBytes:4,maxTotalAttachmentBytes:6});
+  chat.edit('fix');
+  await chat.attach([new File(['ok'],'a.ts'),new File(['abc'],'b.log')]);
+  expect(chat.files().map(f=>f.name)).toEqual(['a.ts','b.log']);
+  chat.remove(1);
+  for (const file of [new File(['x'],'bad.exe'),new File(['abcde'],'big.ts'),new File(['\0'],'binary.txt')]) {
+    await chat.attach([file]);
+    expect(chat.validation()).toBeTruthy();
+    expect(chat.files()).toEqual([{name:'a.ts',content:'ok'}]);
+  }
+  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({code:'context_limit'},{status:422})));
+  await chat.send();
+  expect(chat.draft()).toBe('fix');
+  expect(chat.files()[0]?.name).toBe('a.ts');
+  expect(chat.turns()[0]?.error).toBe(errors.context_limit);
+});

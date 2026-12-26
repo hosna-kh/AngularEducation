@@ -4,7 +4,13 @@ export interface ChatMessage {
 }
 
 export interface ChatRequest {
-  messages: ChatMessage[];
+  messages: (ChatMessage & { attachments?: ChatAttachment[] })[];
+  attachments?: ChatAttachment[];
+}
+
+export interface ChatAttachment {
+  name: string;
+  content: string;
 }
 
 export type StreamErrorCode = 'provider_error' | 'refused' | 'output_limit' | 'incomplete' | 'timeout' | 'cancelled';
@@ -18,6 +24,8 @@ export interface ChatError {
 
 export interface ChatConfig {
   mode: 'mock' | 'ollama';
+  maxAttachmentBytes?: number;
+  maxTotalAttachmentBytes?: number;
   maxInputUnits: number;
   maxMessageBytes: number;
   outputBytes: number;

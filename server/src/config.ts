@@ -18,25 +18,30 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   }
   const provider = env.AI_PROVIDER ?? 'mock';
   if (provider !== 'mock' && provider !== 'ollama') throw new Error('Unsupported provider');
-  const ollamaModel = env.OLLAMA_MODEL ?? 'qwen-coder-local:latest';
+  const ollamaModel = env.OLLAMA_MODEL ?? 'qwen35-local:latest';
   if (!/^[A-Za-z0-9._-]+(?::[A-Za-z0-9._-]+)?$/.test(ollamaModel) ||
       /(?:^|[-_:])cloud(?:$|[-_:])/i.test(ollamaModel)) throw new Error('Invalid local Ollama model name');
   const ollamaBaseUrl = localBaseUrl(env.OLLAMA_BASE_URL ?? 'http://127.0.0.1:11434');
+  const rag = env.RAG_ENABLED ?? 'true';
+  if (rag !== 'true' && rag !== 'false') throw new Error('Invalid setting: RAG_ENABLED');
   const config = {
+    ragEnabled: rag === 'true',
     host: '127.0.0.1', port: number('PORT', 3000, 65535), provider,
     webPort: number('WEB_PORT', 4200, 65535),
     maxBodyBytes: number('MAX_BODY_BYTES', 256 * KiB, 256 * KiB),
     maxInputUnits: number('MAX_INPUT_UNITS', 16000),
     maxMessageBytes: number('MAX_MESSAGE_BYTES', 48 * KiB),
+    maxAttachmentBytes: number('MAX_ATTACHMENT_BYTES', 16 * KiB),
+    maxTotalAttachmentBytes: number('MAX_TOTAL_ATTACHMENT_BYTES', 48 * KiB),
     maxPairs: number('MAX_PAIRS', 5, 5),
     maxContextBytes: number('MAX_CONTEXT_BYTES', 96 * KiB),
-    inputTokens: number('INPUT_TOKENS', 8000),
-    outputTokens: number('OUTPUT_TOKENS', 2048),
+    inputTokens: number('INPUT_TOKENS', 4096),
+    outputTokens: number('OUTPUT_TOKENS', 4096),
     outputBytes: number('OUTPUT_BYTES', 48 * KiB),
     visibleTurns: number('VISIBLE_TURNS', 30),
     visibleBytes: number('VISIBLE_BYTES', 512 * KiB),
     bodyTimeoutMs: number('BODY_TIMEOUT_MS', 10000),
-    timeoutMs: number('RESPONSE_TIMEOUT_MS', provider === 'ollama' ? 600000 : 60000),
+    timeoutMs: number('RESPONSE_TIMEOUT_MS', provider === 'ollama' ? 1200000 : 60000),
     graceMs: number('CLIENT_GRACE_MS', 5000),
     streams: number('MAX_STREAMS', provider === 'ollama' ? 1 : 2),
     rpm: number('REQUESTS_PER_MINUTE', 6),
@@ -44,8 +49,8 @@ export function readConfig(env: NodeJS.ProcessEnv) {
     dailyTokens: number('DAILY_TOKENS', 200000),
     delayMs: number('MOCK_DELAY_MS', 100),
     ollamaBaseUrl, ollamaModel,
-    ollamaContextLength: number('OLLAMA_CONTEXT_LENGTH', 4096),
-    ollamaMaxOutputTokens: number('OLLAMA_MAX_OUTPUT_TOKENS', 1024),
+    ollamaContextLength: number('OLLAMA_CONTEXT_LENGTH', 8192),
+    ollamaMaxOutputTokens: number('OLLAMA_MAX_OUTPUT_TOKENS', 4096),
     ollamaTemperature: Number(env.OLLAMA_TEMPERATURE ?? '0.2'),
   } as const;
   if (!Number.isFinite(config.ollamaTemperature) || config.ollamaTemperature < 0 ||
@@ -84,6 +89,6 @@ export function createProvider(config: Config): ProviderInstance {
 export function publicConfig(config: Config): ChatConfig {
   const { maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes, maxPairs,
     visibleTurns, visibleBytes, timeoutMs, graceMs } = config;
-  return { mode: config.provider, maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes,
+  return { maxAttachmentBytes: config.maxAttachmentBytes, maxTotalAttachmentBytes: config.maxTotalAttachmentBytes, mode: config.provider, maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes,
     maxPairs, visibleTurns, visibleBytes, clientTimeoutMs: timeoutMs + graceMs };
 }

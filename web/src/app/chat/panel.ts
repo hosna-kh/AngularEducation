@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, inject, signal, viewChild, type AfterViewInit } from '@angular/core';
 import { MarkdownView } from '../content/markdown-view';
+import { bytes } from './context';
 import { Conversation } from './store';
 
 @Component({
@@ -11,6 +12,15 @@ import { Conversation } from './store';
 })
 export class AssistantHost implements AfterViewInit {
   readonly chat = inject(Conversation);
+  readonly size = bytes;
+  select(input: HTMLInputElement) {
+    if (input.files) void this.chat.attach(Array.from(input.files));
+    input.value = '';
+  }
+  drop(event: DragEvent) {
+    event.preventDefault();
+    if (event.dataTransfer) void this.chat.attach(event.dataTransfer.files);
+  }
   readonly prompts = ['Show me a TypeScript counter', 'How do I increment a value in Python?'];
   readonly following = signal(true);
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('history');

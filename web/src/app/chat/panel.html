@@ -8,9 +8,10 @@
       <small role="status">Earlier turns removed to fit history limits ({{ chat.removed() }}).</small>
     }
     @for (turn of chat.turns(); track turn.id) {
-      <section aria-label="Your question" [id]="'user-' + turn.id" class="question" dir="auto">{{ turn.question }}</section>
+      <section aria-label="Your question" [id]="'user-' + turn.id" class="question" dir="auto">{{ turn.question }} @for (f of turn.attachments; track $index) { <small class="filename">{{ f.name }}</small> }</section>
       <section aria-label="Assistant response" [id]="'assistant-' + turn.id">
         <strong>Assistant</strong>
+        @if (turn.omittedPairs) { <small>Earlier turns omitted from this request ({{ turn.omittedPairs }}).</small> }
         @if (turn.answer) {
           @defer (when turn.answer) {
             <markdown-view [source]="turn.answer" [streaming]="turn.outcome === 'streaming'"/>
@@ -51,14 +52,20 @@
     <div role="alert">{{ chat.setupError() }} <button (click)="chat.load()">Retry setup</button></div>
   }
   @if (chat.validation()) { <div role="alert">{{ chat.validation() }}</div> }
-  <div class="composer">
+  <div class="composer" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+    <input hidden #picker type="file" multiple accept=".ts,.html,.css,.scss,.json,.txt,.log" (change)="select(picker)">
+    @for (f of chat.files(); track $index) {
+      <div class="file"><span>{{ f.name }} <small>{{ f.name.split('.').at(-1)?.toUpperCase() }} · {{ size(f.content) }} B</small></span>
+        <button [disabled]="chat.reading()" (click)="chat.remove($index)" [attr.aria-label]="'Remove ' + f.name">×</button></div>
+    }
     <textarea #input rows="2" dir="auto" autocomplete="off" spellcheck="false"
       aria-label="Programming question" placeholder="Ask a question…" aria-describedby="hint"
       [attr.aria-invalid]="!!chat.validation()" [value]="chat.draft()"
       (input)="chat.edit(input.value)" (keydown)="key($event)"></textarea>
     <div>
+      <button [disabled]="!chat.config() || chat.busy() || chat.reading()" (click)="picker.click()">Attach files</button>
       <small id="hint">Shift + Enter for a new line</small>
-      <button class="action" [disabled]="!chat.config()" (click)="chat.busy() ? chat.stop() : send()">
+      <button class="action" [disabled]="!chat.config() || chat.reading()" (click)="chat.busy() ? chat.stop() : send()">
         {{ chat.busy() ? 'Stop' : 'Send' }}
         <svg width="16" viewBox="0 0 16 16" aria-hidden="true">
           @if (chat.busy()) { <rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/> }

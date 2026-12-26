@@ -1,4 +1,4 @@
-import type { ChatConfig, ChatRequest, ChatMessage } from '../../../../contracts/chat-types';
+import type { ChatConfig, ChatRequest, ChatAttachment } from '../../../../contracts/chat-types';
 
 const encoder = new TextEncoder();
 export const bytes = (text: string) => encoder.encode(text).length;
@@ -10,6 +10,9 @@ export function validConfig(value: unknown): value is ChatConfig {
     maxPairs, visibleTurns, visibleBytes, clientTimeoutMs} = c;
   const limits = [maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes,
     maxPairs, visibleTurns, visibleBytes, clientTimeoutMs];
+  for (const key of ['maxAttachmentBytes','maxTotalAttachmentBytes'] as const) {
+    if (Object.hasOwn(c,key)) limits.push(c[key]!);
+  }
   return (mode === 'mock' || mode === 'ollama') && Object.keys(c).length === limits.length + 1 &&
     limits.every(n => Number.isSafeInteger(n) && n > 0 && n <= 2 ** 31 - 1) &&
     maxPairs <= 5 && maxBodyBytes <= 256 * 1024 &&
@@ -22,25 +25,31 @@ export type Outcome = 'connecting' | 'streaming' | 'completed' | 'interrupted' |
 export interface Turn {
   id: number;
   question: string;
+  attachments?: ChatAttachment[];
   answer: string;
   size: number;
+  omittedPairs?: number;
   outcome: Outcome;
   error?: string;
 }
 
-function serialize(messages: ChatMessage[]) {
+function serialize(messages: ChatRequest["messages"]) {
   return JSON.stringify({messages} satisfies ChatRequest);
 }
 
-export function prepare(history: readonly Turn[], question: string, c: ChatConfig) {
+export function prepare(history: readonly Turn[], question: string, c: ChatConfig, attachments: ChatAttachment[] = []) {
   if (!question.trim()) return {error:'Enter a programming question.'};
   if (/[\uD800-\uDFFF]/u.test(question)) return {error:'Remove invalid Unicode characters.'};
-  if (question.length > c.maxInputUnits || bytes(question) > c.maxMessageBytes) {
-    return {error:'Shorten the question to fit ' + c.maxInputUnits + ' UTF-16 units and ' +
+  const framed = attachments.length ? question + '\n\nAttachments (JSON):\n' + JSON.stringify(attachments) : question;
+  if (framed.length > c.maxInputUnits || bytes(framed) > c.maxMessageBytes) {
+    return {error:'Shorten the question or remove files to fit ' + c.maxInputUnits + ' UTF-16 units and ' +
       c.maxMessageBytes + ' UTF-8 bytes.'};
   }
-  let messages: ChatMessage[] = [{role:'user', content:question}];
-  let total = bytes(question);
+  let messages: ChatRequest['messages'] = [{role:'user', content:question, ...(attachments.length ? {attachments} : {})}];
+  const fileBytes = (files: ChatAttachment[]) => files.reduce((n,f)=>n+bytes(f.content),0);
+  let totalFiles = fileBytes(attachments);
+  let total = bytes(framed);
+  let retained = 0;
   let body = serialize(messages);
   if (total > c.maxContextBytes || bytes(body) > c.maxBodyBytes) {
     return {error:'The encoded question exceeds the request budget. Please shorten it.'};
@@ -49,13 +58,17 @@ export function prepare(history: readonly Turn[], question: string, c: ChatConfi
     const turn = history[i]!;
     if (turn.outcome !== 'completed') continue;
     if (total + turn.size > c.maxContextBytes) break;
-    messages = [{role:'user',content:turn.question}, {role:'assistant',content:turn.answer}, ...messages];
+    totalFiles += fileBytes(turn.attachments ?? []);
+    if (totalFiles > (c.maxTotalAttachmentBytes ?? 49152)) break;
+    messages = [{role:'user',content:turn.question,...(turn.attachments?.length ? {attachments:turn.attachments} : {})}, {role:'assistant',content:turn.answer}, ...messages];
     const candidate = serialize(messages);
     if (bytes(candidate) > c.maxBodyBytes) break;
+    retained++;
     body = candidate;
     total += turn.size;
   }
-  return {body};
+
+  return {body, omittedPairs:history.filter(turn => turn.outcome === 'completed').length - retained};
 }
 
 // Reserve the remaining response capacity only while a generation is active.

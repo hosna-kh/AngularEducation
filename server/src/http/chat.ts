@@ -35,7 +35,8 @@ export async function chat(req: IncomingMessage, res: ServerResponse, config: Co
     clearTimeout(timer);
     signal.throwIfAborted();
     const messages = validate(body, config);
-    const { request, reservation } = prepare(messages, config, provider, signal);
+    const { request, reservation, omittedPairs } = prepare(messages, config, provider, signal);
+    if (omittedPairs) res.setHeader('X-Omitted-Pairs', String(omittedPairs));
     release = limits.reserve(reservation);
     timer = setTimeout(timeout, config.timeoutMs);
     for await (const text of generate(provider, request, config.outputBytes, controller)) {

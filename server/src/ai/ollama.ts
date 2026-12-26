@@ -12,7 +12,10 @@ type Settings = {
 
 const encoder = new TextEncoder();
 const frameLimit = 64 * 1024;
-const reviewedTemplateHash = 'd5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4';
+const profiles = {
+  qwen25: { family: 'qwen2.5-coder', contextKey: 'qwen2.context_length', hash: 'd5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4' },
+  qwen35: { family: 'qwen3.5', contextKey: 'qwen35.context_length', hash: '7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67' },
+} as const;
 const markers = {
   systemStart:'<|im_start|>system\n', end:'<|im_end|>\n',
   userStart:'<|im_start|>user\n', assistantStart:'<|im_start|>assistant\n',
@@ -72,11 +75,12 @@ export class OllamaProvider implements Provider {
       const details=await response.json();
       const template=details?.template;
       const parent=details?.details?.parent_model;
-      const modelContext=details?.model_info?.['qwen2.context_length'];
+      const profile = this.settings.model === 'qwen35-local:latest' ? profiles.qwen35 : profiles.qwen25;
+      const modelContext=details?.model_info?.[profile.contextKey];
       if(typeof template!=='string' || typeof parent!=='string' ||
-          !parent.toLowerCase().startsWith('qwen2.5-coder') ||
+          !parent.toLowerCase().startsWith(profile.family) ||
           !Number.isSafeInteger(modelContext) || modelContext<this.settings.contextLength ||
-          createHash('sha256').update(template).digest('hex')!==reviewedTemplateHash) {
+          createHash('sha256').update(template).digest('hex')!==profile.hash) {
         throw new Error('Local Ollama model template is not reviewed');
       }
     })().catch(error=>{
@@ -94,7 +98,8 @@ export class OllamaProvider implements Provider {
       response = await fetch(this.baseUrl + '/api/chat', {
         method:'POST', redirect:'error', signal:request.signal,
         headers:{'Content-Type':'application/json','Accept':'application/x-ndjson'},
-        body:JSON.stringify({model:this.settings.model,messages,stream:true,options:{
+        body:JSON.stringify({model:this.settings.model,messages,stream:true,
+          ...(this.settings.model === 'qwen35-local:latest' ? {think:true} : {}),options:{
           num_ctx:this.settings.contextLength,
           num_predict:Math.min(this.settings.maxOutputTokens,request.maxOutputTokens),
           temperature:this.settings.temperature,
@@ -139,6 +144,8 @@ export class OllamaProvider implements Provider {
           if(!line) continue;
           const event=JSON.parse(line);
           if(event.error) throw new Error('Local Ollama generation failed');
+          const thinking=event.message?.thinking;
+          if(thinking!==undefined && typeof thinking!=='string') throw new Error('Malformed thinking content');
           const text=event.message?.content;
           if(text!==undefined) {
             if(typeof text!=='string') throw new Error('Malformed local Ollama content');
