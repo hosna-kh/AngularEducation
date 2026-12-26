@@ -4,22 +4,7 @@ import { ArticleSearch } from '../articles/search';
 import { Icon } from './icon';
 import { modes, Theme } from './theme';
 
-@Component({
-  selector: 'assistant-host',
-  template: `
-    <div class="emblem" aria-hidden="true">
-      <svg viewBox="0 0 96 88" width="92" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
-        <path d="M37 37h34q10 0 10 10v26L70 66H37q-10 0-10-10v-9q0-10 10-10Z" fill="currentColor" fill-opacity=".12"/>
-        <path d="M17 60V29q0-11 11-11h29q11 0 11 11v12q0 11-11 11H29Z" fill="var(--surface)"/>
-        <path d="M30 35h3m8 0h3m8 0h3M79 6v14m-7-7h14M7 64v10m-5-5h10"/>
-      </svg>
-    </div>
-    <h3>Programming assistant</h3>
-    <p>Chat will be available here, separate from the article you’re reading.</p>
-    <small>Keep passwords and API keys private.</small>
-  `,
-})
-export class AssistantHost {}
+import { AssistantHost } from '../chat/panel';
 
 @Component({
   selector: 'app-root',
@@ -57,7 +42,7 @@ export class Layout {
   wrapFocus(event: KeyboardEvent) {
     const active = this.modal();
     if (!active || event.key !== 'Tab') return;
-    const controls = this[active]().nativeElement.querySelectorAll<HTMLElement>('button, input, a[href]');
+    const controls = this[active]().nativeElement.querySelectorAll<HTMLElement>('button:enabled, input:enabled, textarea, a[href], [tabindex="0"]');
     const first = controls[0];
     const last = controls[controls.length - 1];
     if (event.target === (event.shiftKey ? first : last)) {

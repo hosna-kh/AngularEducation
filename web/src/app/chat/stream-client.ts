@@ -15,6 +15,7 @@ export async function configuration(signal: AbortSignal): Promise<ChatConfig> {
     const value: unknown = await response.json();
     if (validConfig(value)) return value;
   }
+  if (!response.bodyUsed) await response.body?.cancel();
   throw new ChatFailure('The local mock configuration is invalid.');
 }
 
@@ -29,6 +30,7 @@ export async function stream(body: string, signal: AbortSignal, limit: number,
     if (typeof code === 'string' && Object.hasOwn(errors,code)) throw new ChatFailure(errors[code]);
   }
   if (response.status !== 200 || mime(response) !== 'text/event-stream' || !response.body) {
+    if (!response.bodyUsed) await response.body?.cancel();
     throw new ChatFailure('Unexpected chat response. Check the local backend.');
   }
   const reader = response.body.getReader();

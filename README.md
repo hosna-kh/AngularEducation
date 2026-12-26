@@ -1,6 +1,6 @@
-# Local development · Phase 5
+# Local development · Phase 6
 
-This workspace contains a responsive Angular shell with three independent articles, a library, an inactive assistant panel and a loopback health API. The backend provides a simulated programming stream. The Angular assistant remains a placeholder. No credentials or external provider are needed.
+Read three local Angular articles and try the independent programming assistant. The loopback backend simulates responses in English and Persian. No credentials or external provider are needed.
 
 ## Windows x64 setup
 
@@ -40,7 +40,13 @@ curl.exe --noproxy "*" -sS -N -H "Content-Type: application/json" -H "Accept: te
 
 The [request](contracts/fixtures/question.json) contains `{"messages":[{"role":"user","content":"Show a counter example."}]}`. Expect successive delta events and one done event. Press Ctrl+C in the curl terminal before completion to disconnect. The server stops its mock timer. A disconnected reader cannot expect a terminal event. Press Ctrl+C in the server terminal to shut down the API.
 
-To slow the demonstration, set `MOCK_DELAY_MS=500` in server/.env and restart the API. Copy missing defaults from [server/.env.example](server/.env.example) without overwriting existing settings. AI_PROVIDER must be mock. The [API guide](docs/mock-api.md) lists all limits, status codes, SSE examples and Phase 6 requirements. The existing development proxy also forwards /api/ai/chat via port 4200. No frontend stream consumer is installed.
+To slow the demonstration, set `MOCK_DELAY_MS=500` in server/.env and restart the API. Copy missing defaults from [server/.env.example](server/.env.example) without overwriting existing settings. AI_PROVIDER must be mock. The [API guide](docs/mock-api.md) lists all limits, status codes, SSE examples and Phase 6 requirements. The existing development proxy also forwards /api/ai/chat via port 4200. The panel loads public limits before enabling Send. If the API was offline, start it and choose Retry setup.
+
+## Try the assistant
+
+Open AI chat on a narrow screen or use the right panel on desktop. Select a suggestion to fill the composer, or paste a multiline question without secrets. Enter sends and Shift+Enter inserts a newline. Expect a fixed example in Mock mode, even for follow-ups. Scroll up to pause following new text and choose Latest response to return. Stop keeps partial output. New chat cancels pending work and clears messages and draft. Closing the panel keeps the session alive. Reloading clears it.
+
+Only explicit questions and eligible conversation pairs go to the local API. The assistant cannot inspect articles. A notice appears when older turns leave visible history. Failed and interrupted turns stay out of subsequent requests. Reduce the question if you hit an input or context limit.
 
 For backend checks run `npm.cmd test -w server` after enabling the isolated runtime. To repeat the measurement probe after building, use `node --expose-gc server/test/measure.mjs`. Tests use ephemeral loopback ports. No external service is contacted.
 
@@ -59,7 +65,7 @@ Run the verification steps below and check the new deep link, mobile layout and 
 
 ## Verification
 
-Stop manual servers first. From a runtime-enabled terminal run the following in order. The canary is synthetic.
+Keep ports 4200 and 3106 available for the test runner. From a runtime-enabled terminal run the following in order. The canary is synthetic.
 
 ```powershell
 npm.cmd ls --all
@@ -72,4 +78,8 @@ npm.cmd run build -w web -- --configuration=content
 npm.cmd run e2e
 ```
 
-Browser tests launch both services and headless Edge. The e2e pre-script builds the application, the isolated content fixture and a 500-entry search benchmark. Set $env:CAPTURE_ARTICLES to 1 to refresh article screenshots. Set $env:CAPTURE_CONTENT to 1 to refresh its screenshots. The optimized local tests intercept fixture requests. See [versions and constraints](docs/compatibility.md) and the [Phase 5 report](docs/reports/phase-05-report.md).
+Browser tests launch headless Edge, Angular and the isolated mock fixture on port 3106 through the development proxy. Only the Playwright server recognizes special formatting, timing and partial error fixtures. Set $env:CAPTURE_CHAT to 1 to refresh the nine chat screenshots. The e2e pre-script builds the application, the isolated content fixture and a 500-entry search benchmark. Set $env:CAPTURE_ARTICLES to 1 to refresh article screenshots. Set $env:CAPTURE_CONTENT to 1 to refresh its screenshots. The optimized local tests intercept fixture requests. See [versions and constraints](docs/compatibility.md) and the [Phase 6 report](docs/reports/phase-06-report.md).
+
+## Desktop MVP verification
+
+The Phase 7 desktop suite launches the normal README services on 3000 and 4200. Run it after the fixture suite exits. The verification guide includes the browser installation and test commands, acceptance matrix and scope. See [desktop verification](docs/reports/phase-07-verification.md) and [MVP status](docs/reports/phase-07-report.md).

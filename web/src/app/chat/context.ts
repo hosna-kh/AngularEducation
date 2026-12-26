@@ -60,7 +60,7 @@ export function prepare(history: readonly Turn[], question: string, c: ChatConfi
 
 // Reserve the remaining response capacity only while a generation is active.
 export function admit(history: readonly Turn[], turn: Turn, c: ChatConfig) {
-  const turns = history.slice(1 - c.visibleTurns || history.length);
+  const turns = history.slice(Math.max(0, history.length + 1 - c.visibleTurns));
   let size = turns.reduce((n,t) => n + t.size, turn.size + c.outputBytes);
   while (turns.length && size > c.visibleBytes) size -= turns.shift()!.size;
   return [...turns, turn];

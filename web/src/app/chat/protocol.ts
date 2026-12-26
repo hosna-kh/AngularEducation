@@ -1,4 +1,4 @@
-import type { ChatEvent, StreamErrorCode } from '../../../../contracts/chat-types';
+import type { ChatEvent, RequestErrorCode, StreamErrorCode } from '../../../../contracts/chat-types';
 
 export class ChatFailure extends Error {}
 
@@ -21,7 +21,7 @@ export const errors = {
   rate_limit:'Too many requests. Wait a minute before sending again.',
   busy:'All assistant slots are busy. Try again shortly.',
   quota:'The daily quota is exhausted. Try again tomorrow.',
-};
+} satisfies Record<RequestErrorCode,string>;
 const malformed = 'Invalid response stream. Please send again.';
 function invalid(): never { throw new ChatFailure(malformed); }
 
@@ -68,6 +68,7 @@ export class EventParser {
       if (event.data.seq <= this.seq) continue;
       if (event.data.seq !== ++this.seq || this.seq === 1 && event.event !== 'delta') invalid();
       this.terminal = event.event !== 'delta';
+      if (this.terminal && start < chunk.length) invalid();
       yield event;
     }
   }

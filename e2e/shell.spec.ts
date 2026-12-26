@@ -89,6 +89,9 @@ for (const width of [320, 390, 959]) {
     await expect(close).toBeFocused();
     await fits(page);
     if (width === 390) await capture(page, 'mobile-panel');
+    await expect(page.getByRole('button',{name:'Send',exact:true})).toBeEnabled();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button',{name:'Send',exact:true})).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(close).toBeFocused();
     await page.keyboard.press('Escape');

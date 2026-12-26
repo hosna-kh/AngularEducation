@@ -63,6 +63,7 @@ Each phase includes code, tests and review. For completion, record commands, res
 ## Phase 7 · Milestone A verification and review
 
 - **Objective and scope** Validate the combined local release and document operation.
+- **Target priority** Desktop Web is primary. Verify desktop browsers and native browser zoom through 200%. Mobile specific work and acceptance are deferred. Preserve existing responsive behavior and regression cases. REV-06-01 is deferred. Manual screen reader verification is deferred, and automated accessibility, keyboard and focus checks remain required.
 - **Dependencies** Phases 1–6.
 - **Tasks** Run full regression, inspect browser storage and network, review security boundaries, measure [PRD budgets](02-prd.md) and check focus, contrast, zoom, touch, RTL, reduced motion and screen reader announcements manually. Test desktop Chromium, Firefox and WebKit plus mobile emulation.
 - **Expected files** e2e/{accessibility,performance,privacy}.spec.ts, README.md, docs/local-development.md, docs/verification.md.

@@ -28,6 +28,7 @@ export class Conversation {
     const timer = setTimeout(() => controller.abort(), 10000);
     try {
       const config = await configuration(controller.signal);
+      controller.signal.throwIfAborted();
       if (this.loading === controller) this.config.set(config);
     } catch (error) {
       if (this.loading === controller) this.setupError.set(error instanceof ChatFailure ? error.message : unavailable);

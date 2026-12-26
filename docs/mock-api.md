@@ -1,11 +1,11 @@
-# Phase 5 · Local mock API
+# Phase 6 · Local mock API
 
-The backend binds to 127.0.0.1. The only configured provider is mock. No language model runs. [Startup and curl.exe example](../README.md) · [Wire types](../contracts/chat.ts) · [Settings](../server/.env.example)
+The backend binds to 127.0.0.1. The only configured provider is mock. No language model runs. [Startup and curl.exe example](../README.md) · [Wire types](../contracts/chat-types.d.ts) · [Settings](../server/.env.example)
 
 ## Routes
 
 - GET /api/health returns the existing status and mock mode.
-- GET /api/ai/config projects only mode, maxInputUnits, maxMessageBytes, maxContextBytes, maxBodyBytes, maxPairs, visibleTurns, visibleBytes and clientTimeoutMs. It excludes environment contents, quota counters, endpoints, operational settings and secrets.
+- GET /api/ai/config projects only mode, maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes, maxPairs, visibleTurns, visibleBytes and clientTimeoutMs. It excludes environment contents, quota counters, endpoints, operational settings and secrets.
 - POST /api/ai/chat accepts uncompressed application/json with optional UTF-8 charset. Request text/event-stream using Accept. The server always uses SSE for successful POSTs. Query strings and extra routes are unsupported. Use the same-origin development proxy from the browser. Host must match 127.0.0.1 or localhost on the listening or web port. If supplied, Origin must match an allowed HTTP origin. Non-browser callers can omit it. No CORS permissions are granted.
 
 ## Request and context
@@ -60,7 +60,7 @@ Before the first delta the server sends JSON such as `{"code":"invalid_request",
 
 ## Configuration
 
-Restart after changing server/.env. All numeric settings require positive decimal integers within 2,147,483,647 and the smaller caps below. Invalid settings fail startup. The visible byte budget must cover one maximum user and output turn. The client timeout sum must fit a timer and the daily budget must exceed the maximum output reservation.
+Restart after changing server/.env. All numeric settings require positive decimal integers within 2,147,483,647 and the smaller caps below. Invalid settings fail startup. The visible byte budget must cover one maximum user and output turn. Both maximum message and output bytes must fit the context budget. Context plus the 43-byte minimum single-question JSON envelope must fit the raw body budget. Escaping and additional messages cost extra, so each actual request is checked again. UTF-16, UTF-8 and token caps can bind independently. The client timeout sum must fit a timer. Input tokens must cover instructions and a minimal question, and daily tokens must also reserve maximum output.
 
 | Setting | Default and meaning |
 | --- | --- |
@@ -74,7 +74,7 @@ Restart after changing server/.env. All numeric settings require positive decima
 | MAX_PAIRS / MAX_CONTEXT_BYTES | 5 previous pairs maximum and 98304 combined message bytes |
 | INPUT_TOKENS / OUTPUT_TOKENS | 8000 / 2048 synthetic tokens |
 | OUTPUT_BYTES | 49152 UTF-8 bytes per assistant message or new response |
-| VISIBLE_TURNS / VISIBLE_BYTES | 30 turns and 524288 bytes, reserved for the future browser store |
+| VISIBLE_TURNS / VISIBLE_BYTES | 30 turns and 524288 bytes, browser history including the active turn |
 | MAX_STREAMS | 2 simultaneous admitted generations across the process |
 | REQUESTS_PER_MINUTE | 6 POST attempts per socket peer address in a rolling minute, including rejected payloads |
 | DAILY_REQUESTS / DAILY_TOKENS | 100 / 200000 per process per UTC day |
@@ -87,6 +87,8 @@ The [provider contract](../server/src/ai/provider.ts) accepts trusted instructio
 
 A premature response close, request abort, deadline, overflow or shutdown aborts generation. The mock uses abortable timers. SIGINT and SIGTERM stop admission and abort pending work. A disconnected connection cannot receive a final frame. No external cancellation or billing behavior was tested.
 
-## Phase 6 handoff
+## Browser integration
 
-Use Fetch POST through /api with no referrer and a single AbortController per generation. Submit only the latest intact question and eligible complete pairs. Trim by the public limits without changing the visible transcript. Decode UTF-8 incrementally across arbitrary network reads. Buffer split LF or CRLF frames up to 64 KiB, validate event shapes, ignore duplicate sequence numbers, fail gaps and treat EOF before a terminal as incomplete. Never deduplicate by text. Preserve partial text and exclude interrupted pairs from future context. Guard stale callbacks after reset. Stop must restore local controls immediately. Do not retry automatically. These are future integration requirements only.
+Use Fetch POST through /api with no referrer and a single AbortController per generation. Submit only the latest intact question and eligible complete pairs. Trim by the public limits without changing the visible transcript. Decode UTF-8 incrementally across arbitrary network reads. Buffer split LF or CRLF frames up to 64 KiB, validate event shapes, ignore duplicate sequence numbers, fail gaps and treat EOF before a terminal as incomplete. Never deduplicate by text. Preserve partial text and exclude interrupted pairs from future context. Guard stale callbacks after reset. Stop must restore local controls immediately. Do not retry automatically. Only a manual setup retry or new user submission starts another request.
+
+Transport writes and invalid provider output signal cancellation before iterator cleanup. The mock measures cumulative UTF-8 bytes and synthetic cost again on every delta. For n equal-size chunks this scans a quadratic amount of text in n, with memory bounded by the response cap. The small local example favors simple exact checks. Real tokenizer accounting and provider configuration remain Phase 8 work. Rate and quota controls remain local only.

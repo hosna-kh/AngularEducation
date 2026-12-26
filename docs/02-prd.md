@@ -44,6 +44,8 @@ Use an optimized local build in current Chromium, a documented desktop profile, 
 
 ## Release milestones
 
+The project owner's current target is Desktop Web. Mobile specific work and acceptance are deferred. Existing responsive behavior and automated mobile regressions remain supported. Defer REV-06-01. Verify desktop browser zoom through 200%. Manual screen reader verification is deferred. Automated accessibility, keyboard and focus checks remain required.
+
 **Milestone A · Local Technical MVP** requires A1–A7 including A4a, all article features, one publishable article, a second test route, complete chat UI, mock streaming and cancellation, bounded conversation management, automated regression tests and setup instructions. Verify configurable limits, stricter overrides and secret-free public configuration.
 
 **Milestone B · Local Functional Release** requires A plus a separately approved real provider and reproducible configuration guide. With authorized synthetic inputs, run one real programming question, one bug correction and a dependent follow-up in each of English and Persian. Require all six replies to match language and expected behavior, both fixes to identify the cause and preserve intent, and both follow-ups to use the previous answer. Record human review against prepared answers. A blocked or failed live evaluation leaves B open. Automated suites remain mock-only.

@@ -35,6 +35,14 @@ The article reader uses the existing Angular 21.2.28 router and compiler, Marked
 
 ## Phase 5 verification
 
-The mock API uses built-in Node 24 HTTP, event, timer, UTF-8 and cancellation facilities. No provider SDK, framework, dependency or lockfile change. Isolated Node 24.24.0 and npm 11.21.3 passed strict resolution, type checks, production builds and the [Phase 5 test suite](reports/phase-05-report.md). The Angular 21 development proxy forwarded progressive SSE and client disconnects without configuration changes. Browser-side stream consumption is future work.
+The mock API uses built-in Node 24 HTTP, event, timer, UTF-8 and cancellation facilities. No provider SDK, framework, dependency or lockfile change. Isolated Node 24.24.0 and npm 11.21.3 passed strict resolution, type checks, production builds and the [Phase 5 test suite](reports/phase-05-report.md). The Angular 21 development proxy forwarded progressive SSE and client disconnects without configuration changes. Phase 6 adds browser consumption below.
 
 The repeated production audit found zero vulnerabilities. The full audit returned the same 13 moderate and five high development findings listed above. Keep the existing mitigations. The loopback server and in-memory quotas are not suitable for anonymous public access.
+
+## Phase 6 verification
+
+Angular 21.2.28 standalone components, Signals, deferred views, Fetch streams, AbortController, fatal UTF-8 decoding and ResizeObserver passed local tests under Edge 159.0.4402.55 on Windows. The browser and Node 24.24.0 share a declaration file without broadening the browser compiler root. npm 11.21.3 resolved the existing lockfile tree under strict peers and engines. No dependency changes. Production audit returned zero findings. Full audit repeated 13 moderate and five high development findings. Continue the development mitigations above. Playwright uses the development proxy with a test-only target on port 3106. See the [recovery assessment](reports/phase-06-recovery.md) and [verification report](reports/phase-06-report.md).
+
+## Phase 7 desktop verification
+
+The pinned Node and npm runtime completed a clean workspace installation and strict builds. Playwright uses installed Edge and project-local Firefox and WebKit builds for the desktop compatibility checks. Browser versions, outcomes and remaining acceptance checks are recorded in the [Phase 7 report](reports/phase-07-report.md).

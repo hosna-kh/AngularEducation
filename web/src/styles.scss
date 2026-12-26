@@ -96,13 +96,12 @@ article p { color: var(--muted); font-size: 1.1rem; line-height: 1.75; }
   app-icon[name=spark] { color: var(--accent); }
 }
 #panel-title { margin: 0; font-size: 1.06rem; }
-assistant-host {
-  display: block; margin: auto; padding: 2rem; text-align: center; max-width: 23rem;
-  svg { color: var(--accent); margin: auto; }
-  h3 { margin: 1rem 0 .6rem; font-size: 1.25rem; }
-  p, small { color: var(--muted); }
-  p { font-size: .95rem; margin: 0 0 1rem; }
-}
+assistant-host content-code .code-bar { flex-wrap: wrap; gap: .25rem; }
+assistant-host content-code { background:var(--surface); }
+// Each list item determines its own direction, including mixed-language lists.
+assistant-host markdown-view :is(ul,ol) { padding-inline: 0; }
+assistant-host markdown-view li { margin-inline-start: 1.65rem; }
+assistant-host markdown-view :is(h1,h2,h3) { font-size:1.12rem; line-height:1.35; }
 @media (max-width: 959px) {
   .shell, .shell.expanded { --bar: 4rem; grid-template-columns: minmax(0, 1fr); }
   .mobile { display: flex; }

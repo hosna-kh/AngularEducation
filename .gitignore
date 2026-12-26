@@ -10,3 +10,6 @@ playwright-report/
 !.env.example
 *.log
 *.tsbuildinfo
+docs/reports/phase-06-review/
+docs/reports/phase-06-review.zip
+docs/reports/phase-07-review.zip
