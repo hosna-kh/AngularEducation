@@ -32,6 +32,7 @@ export async function* generate(provider: Provider, request: Generation, maxByte
   for await (const event of provider.generate(request)) {
     request.signal.throwIfAborted();
     if (event.type === 'finish') {
+      if (event.outputTokens !== undefined && event.outputTokens > request.maxOutputTokens) fail('output_limit');
       if (event.reason === 'length') fail('output_limit');
       if (event.reason === 'refused') fail('refused');
       if (event.reason !== 'stop' || !output.trim()) fail('incomplete');

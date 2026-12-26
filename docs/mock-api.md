@@ -64,18 +64,18 @@ Restart after changing server/.env. All numeric settings require positive decima
 
 | Setting | Default and meaning |
 | --- | --- |
-| AI_PROVIDER | mock only |
+| AI_PROVIDER | `mock` by default, or `ollama` for the reviewed local model |
 | PORT / WEB_PORT | 3000 / 4200, maximum 65535. Match the development proxy and frontend port. |
 | MOCK_DELAY_MS | 100 ms between mock chunks, normally up to 24 Unicode code points |
 | BODY_TIMEOUT_MS | 10000 ms from request handling until body received |
-| RESPONSE_TIMEOUT_MS / CLIENT_GRACE_MS | 60000 ms generation deadline plus 5000 ms client fallback grace. Grace also bounds shutdown draining. |
+| RESPONSE_TIMEOUT_MS / CLIENT_GRACE_MS | 60000 ms mock or 600000 ms Ollama generation deadline plus 5000 ms client fallback grace. Grace also bounds shutdown draining. |
 | MAX_BODY_BYTES | 262144 including JSON overhead, also the fixed maximum |
 | MAX_INPUT_UNITS / MAX_MESSAGE_BYTES | 16000 UTF-16 units and 49152 UTF-8 bytes per user message |
 | MAX_PAIRS / MAX_CONTEXT_BYTES | 5 previous pairs maximum and 98304 combined message bytes |
 | INPUT_TOKENS / OUTPUT_TOKENS | 8000 / 2048 synthetic tokens |
 | OUTPUT_BYTES | 49152 UTF-8 bytes per assistant message or new response |
 | VISIBLE_TURNS / VISIBLE_BYTES | 30 turns and 524288 bytes, browser history including the active turn |
-| MAX_STREAMS | 2 simultaneous admitted generations across the process |
+| MAX_STREAMS | 2 mock generations or exactly 1 Ollama generation across the process |
 | REQUESTS_PER_MINUTE | 6 POST attempts per socket peer address in a rolling minute, including rejected payloads |
 | DAILY_REQUESTS / DAILY_TOKENS | 100 / 200000 per process per UTC day |
 
@@ -91,4 +91,4 @@ A premature response close, request abort, deadline, overflow or shutdown aborts
 
 Use Fetch POST through /api with no referrer and a single AbortController per generation. Submit only the latest intact question and eligible complete pairs. Trim by the public limits without changing the visible transcript. Decode UTF-8 incrementally across arbitrary network reads. Buffer split LF or CRLF frames up to 64 KiB, validate event shapes, ignore duplicate sequence numbers, fail gaps and treat EOF before a terminal as incomplete. Never deduplicate by text. Preserve partial text and exclude interrupted pairs from future context. Guard stale callbacks after reset. Stop must restore local controls immediately. Do not retry automatically. Only a manual setup retry or new user submission starts another request.
 
-Transport writes and invalid provider output signal cancellation before iterator cleanup. The mock measures cumulative UTF-8 bytes and synthetic cost again on every delta. For n equal-size chunks this scans a quadratic amount of text in n, with memory bounded by the response cap. The small local example favors simple exact checks. Real tokenizer accounting and provider configuration remain Phase 8 work. Rate and quota controls remain local only.
+Transport writes and invalid provider output signal cancellation before iterator cleanup. The mock measures cumulative UTF-8 bytes and synthetic cost again on every delta. For n equal-size chunks this scans a quadratic amount of text in n, with memory bounded by the response cap. The Ollama adapter is opt-in and accepts only `http://127.0.0.1:11434`, verifies the installed Qwen2.5-Coder model metadata and reviewed chat-template fingerprint, renders that template for a conservative UTF-8 byte upper bound, reserves the configured output budget, and checks Ollama's exact terminal output-token count. It uses native streaming NDJSON and passes the request signal to Fetch. Model absence, service failure, template drift and malformed streams fail without cloud fallback. Set `MAX_STREAMS=1` when enabling Ollama. Rate and quota controls remain local only.

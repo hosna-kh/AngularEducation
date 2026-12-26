@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/server/src/index.js",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && node --test test/api.test.mjs test/chat.test.mjs test/lifecycle.test.mjs test/ollama.test.mjs test/validation.test.mjs",
     "typecheck": "tsc --noEmit"
   }
 }

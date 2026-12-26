@@ -1,13 +1,12 @@
 import { createServer } from 'node:http';
 import type { Health } from '../../contracts/chat.js';
-import { MockProvider } from './ai/mock.js';
 import type { Provider } from './ai/provider.js';
-import { publicConfig, type Config } from './config.js';
+import { createProvider, publicConfig, type Config } from './config.js';
 import { chat, rejectRequest } from './http/chat.js';
 import { Failure } from './errors.js';
 import { Limits } from './http/limits.js';
 
-export function createApi(config: Config, provider: Provider = new MockProvider(config.delayMs)) {
+export function createApi(config: Config, provider: Provider = createProvider(config)) {
   const limits = new Limits(config);
   const pending = new Set<AbortController>();
   let closing = false;

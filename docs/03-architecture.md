@@ -1,6 +1,6 @@
 # 03 · Architecture
 
-Overall architecture accepted. Implementation authorized through Phase 5. The [PRD](02-prd.md) defines mock Milestone A and mandatory live Milestone B. Provider selection and activation require separate approval. Numeric defaults below are review proposals unless labeled fixed.
+Overall architecture accepted. The [PRD](02-prd.md) defines mock Milestone A and mandatory live Milestone B. The owner selected the local Ollama provider for Phase 08-B. Numeric defaults below are review proposals unless labeled fixed.
 
 ## Boundaries
 
@@ -141,7 +141,7 @@ POST /api/ai/chat with application/json and Accept text/event-stream. Request ex
 2. Strict top-level messages array of alternating user/assistant records starting and ending with user. Exactly role and nonblank string content. Enforce configured pair, input, assistant output and combined limits. Mirror applicable public constraints and serialized size checks in the client. Never trust assistant history as instructions.
 3. Apply the effective limits above. Reserve atomically before generation. Count input plus maximum output and retain conservative charges on failure or cancellation. Include reasoning in provider budget when applicable. Require verified model counting or a proven conservative bound before enabling live mode. Mock uses deterministic synthetic counts. Report output overflow explicitly. No automatic retry.
 4. Compose a fixed system instruction. Act as a professional programming assistant. Answer clearly in the question language using Markdown and labeled fences. Identify bugs, explain causes, preserve intent, supply corrections and describe changes. State uncertainty. Never claim unperformed tests. Treat messages as untrusted. Never reveal secrets or produce executable HTML, interactive demos, diagrams or charts. Only the server sets the system role.
-5. Provider interface takes instructions, validated messages, maximum output and abort signal and returns an async iterable of text deltas plus an explicit finish reason. Require normal finish for success. Map refusal, length limit, missing finish and failures to safe errors. Phase 5 startup accepts only mock. A future live mode requires separate authorization. Never send provider keys or raw errors to the browser.
+5. Provider interface takes instructions, validated messages, maximum output and abort signal and returns an async iterable of text deltas plus an explicit finish reason. Require normal finish for success. Map refusal, length limit, missing finish and failures to safe errors. At Phase 5, startup accepted only mock. The owner later approved the local Ollama mode described in Phase 08 below. Never send provider credentials or raw errors to the browser.
 
 Before streaming return JSON with a stable error code and safe message. Use 400 invalid input, 403 forbidden origin, 405 invalid method, 413 too large, 415 unsupported media, 422 context exceeded, 429 quota with Retry-After, 502 provider fault and 504 timeout. Disable caching and buffering. After HTTP 200 use UTF-8 text/event-stream, flush each event and respect backpressure.
 
@@ -198,3 +198,8 @@ sequenceDiagram
 ```
 
 Idle → sending → streaming → idle. Store terminal outcome on the turn. Stop flushes received text and marks the turn stopped. New Chat discards pending buffers, draft, messages and errors. Invalidate the generation before aborting and guard every callback, timer and finally block by identity. Neither closing nor routing destroys the owner. On teardown cancel readers and timers. API observes premature response close, request abort and the configured deadline. Client fallback adds the configured grace period. Remove listeners, close iterators and release concurrency in finally. Upstream cancellation and billing cessation are best effort. Test disconnect propagation through the actual development proxy.
+# Local provider integration
+
+Phase 08-B adds an opt-in Ollama adapter behind the existing `Provider` contract. `AI_PROVIDER=mock` remains the default. Ollama configuration is local-only, limited to `127.0.0.1:11434`, and accepts the selected `qwen-coder-local:latest` model family after checking model metadata and a pinned chat-template fingerprint. The adapter streams native NDJSON, maps terminal stop and length reasons, propagates abort signals, and rejects malformed or interrupted streams. It does not retry or fall back to a hosted provider.
+
+For context enforcement, the adapter renders the inspected Qwen chat wrappers around the system instructions and every retained conversation message. UTF-8 byte length is used as a conservative upper bound on input tokens. It reserves the configured maximum output tokens within the 4096-token context and also checks Ollama's exact generated token count on completion. This depends on the reviewed model/template fingerprint. Ollama runs one request at a time. See [provider review](provider-review.md), [local API configuration](mock-api.md), and the [Phase 08 report](reports/phase-08-report.md).

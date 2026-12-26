@@ -1,5 +1,5 @@
 <div class="tools">
-  <span class="badge">{{ chat.config() ? 'Mock mode' : chat.setupError() ? 'Unavailable' : 'Connecting…' }}</span>
+  <span class="badge">{{ chat.config()?.mode === 'ollama' ? 'Ollama · local' : chat.config() ? 'Mock mode' : chat.setupError() ? 'Unavailable' : 'Connecting…' }}</span>
   <button (click)="reset()"><span aria-hidden="true">＋</span> New chat</button>
 </div>
 <div class="viewport" #history tabindex="0" role="region" aria-label="Conversation" (scroll)="scroll()">
@@ -26,7 +26,7 @@
           <path d="m23 24-6 6 6 6m17-12 6 6-6 6m-6-15-5 18M53 4v14m-7-7h14"/>
         </svg>
         <h3>Try a coding question</h3>
-        <p>Explore a simulated answer. This chat can’t see the article you’re reading.</p>
+        <p>This chat can’t see the article you’re reading.</p>
         @for (prompt of prompts; track prompt) {
           <button (click)="chat.edit(prompt); focus()">{{ prompt }} <span aria-hidden="true">↗</span></button>
         }

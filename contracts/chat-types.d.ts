@@ -17,7 +17,7 @@ export interface ChatError {
 }
 
 export interface ChatConfig {
-  mode: 'mock';
+  mode: 'mock' | 'ollama';
   maxInputUnits: number;
   maxMessageBytes: number;
   outputBytes: number;
@@ -36,5 +36,5 @@ export type ChatEvent =
 
 export interface Health {
   status: 'ok';
-  provider: 'mock';
+  provider: 'mock' | 'ollama';
 }

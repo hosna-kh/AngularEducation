@@ -10,7 +10,7 @@ export function validConfig(value: unknown): value is ChatConfig {
     maxPairs, visibleTurns, visibleBytes, clientTimeoutMs} = c;
   const limits = [maxInputUnits, maxMessageBytes, outputBytes, maxContextBytes, maxBodyBytes,
     maxPairs, visibleTurns, visibleBytes, clientTimeoutMs];
-  return mode === 'mock' && Object.keys(c).length === limits.length + 1 &&
+  return (mode === 'mock' || mode === 'ollama') && Object.keys(c).length === limits.length + 1 &&
     limits.every(n => Number.isSafeInteger(n) && n > 0 && n <= 2 ** 31 - 1) &&
     maxPairs <= 5 && maxBodyBytes <= 256 * 1024 &&
     maxMessageBytes <= maxContextBytes && outputBytes <= maxContextBytes &&

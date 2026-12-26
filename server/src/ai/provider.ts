@@ -9,7 +9,7 @@ export interface Generation {
 
 export type ProviderEvent =
   | { type: 'text'; text: string }
-  | { type: 'finish'; reason: 'stop' | 'length' | 'refused' };
+  | { type: 'finish'; reason: 'stop' | 'length' | 'refused'; outputTokens?: number };
 
 export interface Provider {
   readonly limits?: { input?: number; output?: number; combined?: number };

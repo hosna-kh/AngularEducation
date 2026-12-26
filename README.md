@@ -22,6 +22,23 @@ In each new PowerShell terminal run `. .\tools\use-node.ps1`. Then run `npm.cmd 
 
 The API reads optional server/.env at startup. See server/.env.example. PORT defaults to 3000. If changed, match web/proxy.conf.json and restore defaults before browser checks. Rebuild backend changes with `npm.cmd run build -w server`. Keep private values out of the web workspace.
 
+## Local Ollama
+
+The safe default is `AI_PROVIDER=mock`. To opt into the locally installed Ollama model, edit only server/.env:
+
+```dotenv
+AI_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen-coder-local:latest
+OLLAMA_CONTEXT_LENGTH=4096
+OLLAMA_MAX_OUTPUT_TOKENS=1024
+OLLAMA_TEMPERATURE=0.2
+MAX_STREAMS=1
+RESPONSE_TIMEOUT_MS=600000
+```
+
+Start Ollama locally, confirm `ollama list` shows the selected model, then run `npm.cmd run server` and `npm.cmd run web` in separate runtime-enabled terminals. Open the Desktop Web app at port 4200. It displays “Ollama · local”. Stop the backend with Ctrl+C. Restore `AI_PROVIDER=mock` to return to the no-model local default. The backend accepts only `http://127.0.0.1:11434`, sends no cloud requests, and does not download a model. The reviewed chat template and model family are checked before generation. Input accounting uses a conservative UTF-8 byte upper bound for the rendered prompt. Ollama's final token count checks generated tokens. CPU responses may take minutes, and Q4_K_M uses about 5 GB of resident model memory on the tested host.
+
 ## Local mock stream
 
 From the repository root in PowerShell, run the following after dependency installation.
